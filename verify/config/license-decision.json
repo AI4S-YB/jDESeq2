@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "date": "2026-12-22",
+  "signoff": true,
+  "delegation": {
+    "by": "project owner",
+    "statement": "The project owner delegated the engineering licence review (summary).",
+    "context": "Reply of the project owner to the closing report of the rehearsal of commit 6456c04, which listed the open licence questions (apeglm, f2j, the sRGB profile, the demo data) as items only the owner could decide. The owner delegated the decision. The decisions below were taken by the assistant on the owner's behalf: they are an engineering judgement, not legal advice, and they are bound to one NOTICE text through notice_sha256.",
+    "second_statement": "Use GPL v3, disclose the apeglm licensing history and withdraw the relevant code or project if the authors object (summary).",
+    "second_context": "Same day, after the assistant explained that apeglm is free software and that only the GPL version label was in question. The owner chose to distribute under GPL version 3 without waiting for the apeglm authors, asked for the history to be stated in the repository, and undertook to withdraw the project should the authors object."
+  },
+  "notice_sha256": "40cb91dadb026c6e4f4e54ccc4dd2aa25dd1770cf61f473fc66c80ed7623c3ee",
+  "decisions": {
+    "project_license": {
+      "declared": "LICENSE: GNU GPL version 3 or later",
+      "decided": "Keep GPL-3.0-or-later for the whole work.",
+      "basis": "Every translated upstream permits use under GPL version 3: DESeq2 LGPL-3.0-or-later, ashr GPL-3.0-or-later, the R math library and locfit GPL-2.0-or-later, glibc libm LGPL-2.1-or-later, apeglm as decided below, reference LAPACK/BLAS BSD, mixsqp MIT, genefilter Artistic-2.0, LBFGSpp MIT, Eigen MPL-2.0 at file level; the dependencies are Apache-2.0 and MIT.",
+      "residual_risk": "None identified beyond the items below."
+    },
+    "apeglm": {
+      "declared": "GPL-2 (DESCRIPTION of apeglm 1.16.0; no LICENSE file, no source headers)",
+      "decided": "Treat apeglm 1.16.0 as GPL-2.0-or-later and distribute ApeglmShrink and ApeglmEigenMath inside this work under GPL-3.0-or-later.",
+      "basis": "Bioconductor/Contributions issue 446: the package was submitted as 'GPL (>=2)' (version 0.0.10); a reviewer asked to 'specify a specific GPL license version' and commit a7cf80e 'license version GPL-2' followed. The change pinned a version; nothing shows that the authors withdrew their original 'or later' declaration.",
+      "residual_risk": "GPL-2 read strictly means version 2 only, which cannot be combined with the GPL-3 and LGPL-3 code of this work. The decision rests on the published history, not on a written statement by the authors.",
+      "follow_up": "The project owner decided on 2026-12-22 not to wait for the authors: distribute under GPL version 3, state this history in README.md, NOTICE and the review ZIP, and undertake to withdraw the apeglm-derived classes or the whole project should the authors object. The two classes stay delimited so that they can be split into a separate component. An inquiry draft is kept in docs/LICENSE_REVIEW.md section 9 for anyone who wants written confirmation."
+    },
+    "f2j": {
+      "declared": "'The BSD License' without a variant (Maven POM of net.sourceforge.f2j:arpack_combined_all:0.1); the f2j 0.8 source package states for the compiler's own sources: 'basically GPL with the addition of the BSD advertising clause'",
+      "decided": "Keep the dependency under the terms its publishers declared for the artifact, applied as the three-clause BSD form: retain the copyright notice, the conditions and the disclaimer, no endorsement; attribute the f2j system (University of Tennessee, Keith Seymour) and Jocelyn Paine's Formatter.",
+      "basis": "The translated routines derive from the reference LAPACK/BLAS (modified BSD, NOTICE item 9); the f2j authors published the artifact with the BSD declaration; netlib-java redistributed the same generated classes under a three-clause BSD text and its successor dev.ludovic.netlib under MIT.",
+      "residual_risk": "The runtime helpers and the Formatter are hand-written f2j code for which only the POM declaration exists, while the upstream compiler licence statement is broader. Removing them would change error-path behaviour and the routine signatures, so they stay."
+    },
+    "srgb_profile": {
+      "declared": "Copyright (c) 1998 Hewlett-Packard Company; no licence text",
+      "decided": "Keep srgb.flate unmodified from the R 4.1.2 grDevices resources, with the copyright notice.",
+      "basis": "Byte-equal PDF output requires the identical profile stream. R 4.1.2 (GPL-2.0-or-later) distributes the same file. The ICC's own sRGB v4 profile is explicitly redistributable but is a different file and would change the PDF bytes.",
+      "residual_risk": "No explicit redistribution terms for this 1998 file were found; the risk is accepted because the file is redistributed unmodified with its notice, as R does."
+    },
+    "demo_data": {
+      "declared": "demodata/ shipped with the original software",
+      "decided": "Keep the tracked demo files; the project's raw research data sets stay out of the source bundle and the review ZIP.",
+      "basis": "35 tracked files: the original R scripts and result tables of the earlier release.",
+      "residual_risk": "The provenance of the original software's demo data was not audited file by file."
+    }
+  }
+}

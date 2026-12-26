@@ -1,0 +1,339 @@
+# verify baseline snapshot — v1.1.3 code state (pre D1-D5 fixes)
+# date: 2026-10-07
+# reference: DESeq2 1.34.0 / R 4.1.2 (WSL Ubuntu 22.04 apt, locked)
+# tolerances: verify/config/tolerances.csv @ 0fcd7a00326e8a9396e1d1a258572df788d81e2d
+# corpus: verify/gen_corpus.py @ 87247987e6f5750d0102bdfa94d01fd126512aa8 (seed 20251007)
+#
+## Per-case verdicts (checks per case = 4 comparisons x 12 metrics)
+CASE all_zero_heavy: PASS=20 FAIL=28 SKIP=0
+CASE big_effect: PASS=27 FAIL=21 SKIP=0
+CASE borderline: PASS=46 FAIL=2 SKIP=0
+CASE constant_expr: PASS=27 FAIL=21 SKIP=0
+CASE extreme_libsize: PASS=34 FAIL=14 SKIP=0
+CASE fuzz_01: PASS=27 FAIL=21 SKIP=0
+CASE fuzz_02: PASS=18 FAIL=30 SKIP=0
+CASE fuzz_03: PASS=26 FAIL=22 SKIP=0
+CASE fuzz_04: PASS=20 FAIL=28 SKIP=0
+CASE fuzz_05: PASS=19 FAIL=29 SKIP=0
+CASE high_count: PASS=29 FAIL=19 SKIP=0
+CASE high_disp: PASS=36 FAIL=12 SKIP=0
+CASE litchi_real: PASS=44 FAIL=4 SKIP=0
+CASE pasilla12: PASS=44 FAIL=4 SKIP=0
+CASE single_count: PASS=33 FAIL=15 SKIP=0
+CASE sparse_peaks: PASS=17 FAIL=31 SKIP=0
+CASE tiny_rand: PASS=20 FAIL=28 SKIP=0
+#
+## Metric failure counts (of 68 case-comparisons each)
+pvalue          57
+stat            56
+padj            56
+lfcSE           54
+log2FoldChange  52
+dispMAP         40
+dispFit         40
+dispGeneEst     27
+biological      19
+baseMean         0  (L1 quasi-exact layer: 100% green)
+size_factors     0  (L1 quasi-exact layer: 100% green)
+gene_set         0  (gene sets identical everywhere)
+#
+## Error-path audit
+ERRTOTAL ERROPASS=8 ERRFAIL=4 ERRSKIP=0
+#
+## TOTAL
+VERIFY TOTAL PASS=487 FAIL=329 SKIP=0  (numeric) + 12/12 error paths green
+# Interpretation: FAIL=329 is the Phase-3 work surface. L1 holds; the gap
+# concentrates in dispersion (gene-est initial value / GLM tolerance) and
+# everything downstream of it (lfc/SE/stat/p). See docs/SEMANTIC_DIFFS.md D1-D5.
+
+## Progress update (2026-10-08, post D1/D3/D4/D5/D6 + comparator floor fix)
+
+VERIFY TOTAL PASS=492 FAIL=324 (baseline 487/329, +5)
+- oracle: fitDispersionWithIter trajectory-identical to instrumented reference
+  (G0003, LITCHI019967) — Armijo loop exonerated
+- dispGeneEst "worst 4.19x" identified as floor-clamp artifact; comparator now
+  treats ref-at-floor vs java<=10*floor as equivalent (R's own 100*minDisp
+  classification semantics)
+- D4 optim fallback, D5 NaN preservation, D6 ridge log2->natural conversion landed
+- known deliberate divergence: R's parametric-fit failure fallback is locfit
+  (whole R package), Java falls back to mean — small corpora only, real-scale
+  data passes (see docs/SEMANTIC_DIFFS.md dispFit section)
+
+## Progress update (2026-10-08, dispFit exact port round)
+
+VERIFY TOTAL PASS=503 FAIL=313 (cumulative from 487/329 baseline: +16)
+- exact port of R parametricDispersionFit + glm.fit (step-halving, 1e-8
+  epsilon, 11-round outer loop): +11 checks; fallback triggers now match R
+  per-comparison; curve coefficients agree to 1e-5..1e-4 where parametric
+- D2 retested after the port: still negative (496 vs 503) -> moments-only
+  initial alpha confirmed as deliberate divergence (2x evidence)
+- outlier mechanism clarified: MAP-stage capture matches R exactly
+  (353/353 flagged genes on litchi J15_vs_J21); replaceOutliers is a
+  separate n>=7 mechanism R itself never exercises on this corpus
+- remaining failure structure: dominant mass sits in R-locfit-vs-Java-mean
+  fallback cases (locfit port = weeks); R-parametric cases are aligned
+  except dispGeneEst-noise propagation and the L4 biological gate
+
+## locfit approximation experiment (2026-10-08, negative result, reverted)
+
+Direct local-quadratic-at-prediction-point approximation of locfit::predict
+(tricube, nn=0.7, prior weights=means) validated at only 0.92-0.98 five-percent
+agreement on corpus cases (predict uses locfit's tree evaluation + interpolation,
+not direct fits). Full regression with the approximation replacing the mean
+fallback: 464 vs 503 (-39) — the approximation error sits exactly in the sparse
+corpus regions where it hurts the p-value chain more than the consistent flat
+mean does. Reverted. The exact locfit port (tree evaluation + interpolation,
+weeks-level C archaeology) remains the only path to the remaining ~200 checks.
+
+## locfit exact port (2026-10-09) — landed as the R-faithful fallback
+
+Reverse-engineered locfit 1.5-9.4's 1-D adaptive-tree algorithm from source
+(ev_atree.c, ev_interp.c, lf_nbhd.c, lf_fitfun.c, weight.c) and ported to Java
+(DispersionFit.LfTree): nbhd1 expanding-window bandwidth (k = int(n*nn)),
+tricube * prior weights, local quadratic on {1,dx,dx^2/2}, atree growth with
+pseudo-vertices (pv rule + cut=0.8), nvm=19 vertex budget (atree_guessnv —
+pointer-deref multiply, NOT a square), Hermite leaf interpolation.
+
+Validation: R prototype + Java port both reproduce locfit::predict to ~1e-8
+on identical inputs (7/8 corpus cases; the 8th is R's own NA degenerate).
+
+Regression: VERIFY TOTAL PASS=502 FAIL=314 vs 503/313 with the mean fallback
+(-1, high_count): the local curve INTERPOLATES its input points, so Java's
+dispGeneEst floor artifacts (R reverts to alpha_init=1e-8, Java keeps 9.4e-8
+— 2.2 log-units apart) propagate directly into the curve, offsetting the
+curve's own 1e-8 fidelity. Kept deliberately: the port is the exact R
+algorithm; the -1 flips positive as soon as gene-est decision parity lands
+(noIncrease knife-edge / floor reverts), which is the next frontier.
+
+Also fixed en route: vertexFit normal-equation A11 (sum w*dx^2, not
+sum w*(dx^2/2)); real midpoint vertices now store their bandwidth; useForFit
+== 0 aborts before curve fitting (R core.R:859); readCountMatrix rejects
+ragged rows (R read.table fill=FALSE semantics).
+
+## Expanded corpus + decision-parity diagnostic (2026-10-09)
+
+Corpus expanded 17 -> 22 cases (poisson_pure, mid_scale 3k genes, fuzz_06-10).
+Full run: VERIFY TOTAL PASS=697 FAIL=455 over 1056 checks; error paths 12/12.
+New-case highlights: mid_scale 48/48 PERFECT (3k heterogeneous genes, parametric
+path fully R-exact at scale); poisson_pure 24/48 (floor-artifact regime, as
+expected the hardest); fuzz_06-10 in the locfit-bucket range.
+
+Decision-parity diagnostic (new tooling: -Ddeseq2.dump.decisions=<file> +
+verify/work/decision_dump_r.R / decision_cmp.R): Java-vs-R noIncrease
+decisions match 50/50 on tiny_rand, 80/80 on extreme_libsize, and
+25586/25598 (99.95%) on litchi — the "gene-est decision alignment" frontier
+is in fact already at ceiling; the residual 12 flips are lp-noise knife-edge
+genes. mu differences (up to 0.28) traced to the D2 divergence (moments-only
+vs min(rough,moments) fit alphas) — decisions are robust to that noise.
+Initial GLM convergence: 50/50 rows converged on tiny_rand (no optim rows).
+
+State: corpus 22 cases, PASS=697 FAIL=455, error paths 12/12, JUnit green.
+
+## P1: replaceOutliers/refit implementation + parameterized layouts (2026-10-10)
+
+- ReplaceOutliers.java: port of calculateCooksDistance, robustMethodOfMomentsDisp
+  (trimmedCellVariance with R's trim/scale bins), nOrMoreInCell, replaceOutliers
+  (trim=0.2 trimmed-mean replacement, as.integer truncation), F(0.99, p, m-p)
+  cutoff via commons-math FDistribution
+- NegativeBinomialGLM: hat diagonals per sample (fitBeta hat_matrix_diag,
+  h_i = w_i * x_i' (X'WX+ridge)^-1 x_i)
+- DispersionMAP.estimateDispersionsComplete: dispPriorVar override overload
+  (refitWithoutOutliers passes the original run's value)
+- DESeqAnalysis: Step 6 refit flow (gated on any design cell >= 7 replicates):
+  replace -> subset gene-est -> curve -> MAP(original dispPriorVar) -> Wald
+  -> merge (BH genome-wide). Runner accepts sampleInfo.csv (args[2]) for
+  arbitrary layouts: n>=7 comparisons run in a single-group-pair mode
+- Corpus: rep7x7 case (14 samples, 150 genes, planted outliers) — exercises
+  the replacement path; R replaces 18 genes, Java replaces 18 genes,
+  biological concordance 1.000 (0/150); dispFit/MAP parity still partial
+  (replacement-cell provenance under analysis) — rep7x7 stays a diagnostic
+  case (SKIP in the comparator) until its dedicated parity work lands
+- gen_reference.R: --all loop skips sample_info cases (dedicated scripts);
+  gen_reference_rep7x7.R generates the rep7x7 reference
+
+State: corpus 22+rep7x7(diagnostic) cases; PASS=694 FAIL=458 SKIP=4 over
+1156 checks (fuzz_01-05 data shifted by corpus regeneration rng — noise in
+the locfit bucket, not a code change); error paths 12/12; JUnit green.
+
+## rep7x7 replacement alignment + 12-flip attribution (2026-10-10)
+
+Replacement alignment (R dumps via assays mu/H/cooks; Java via
+-Ddeseq2.dump.replacements): all 18 replaced cells match exactly —
+same genes, same samples, same as.integer(trimBaseMean*sf) values;
+Cook's distances agree to ~1e-6 relative (mu-chain noise). The refit
+dispFit divergence root-caused: R's refitWithoutOutliers does NOT refit
+the curve — dispersionFunction(objectSub) returns the ORIGINAL run's
+curve re-evaluated at the replaced base means. Fixed (DispersionMAP
+curveOverride + dispPriorVar override). Residual dispFit/dispMAP/lfcSE
+divergence = dispGeneEst 5%-level differences propagating through the
+interpolating local fit on this adversarial outlier-planted case
+(dispGeneEst itself passes 100%).
+
+12 litchi flips attributed: alphaInit of flipped genes spans log10
+[-4.7,-1.2] (mid-low dispersion, NOT the -8 floor) → the flips are
+D2/LINPACK-gated (mu chain from GLM fit alphas), not lgamma-gated.
+lgamma bit-parity is confirmed in place; LINPACK dqrdc2 port (~1-2 days)
+is the D2 root cure, deferred to a follow-up session.
+
+## D2 experiment #4 + LINPACK dqrdc2 evaluation (2026-10-10)
+
+Read dqrdc2.f + dqrls.f + lm.c (Cdqrls) from R 4.1.2 sources: R's qr() in
+linearModelMu = LINPACK dqrdc2 (Householder with the modified pivot rule,
+tol=1e-7) via Fortran; the fitted-value path cancels Rinv mathematically
+(x*Rinv == Q_e), so a faithful port reduces to matching the projection's ULP.
+
+Decision: moments-only initial alpha stays PERMANENTLY. Evidence chain for
+the min(rough,moments) formula across four configurations:
+  #1 482/487 (baseline), #2 496/503 (post-dispFit-port),
+  #3 686/697 (post-lgamma-parity), #4 685/697 (this round: roughDisp via
+  commons-math QR matching R's LINPACK result to 5e-12 relative; litchi
+  decision flips 12 -> 0; extreme_libsize flips 0; mu chain agrees to 1.2e-7).
+Even with decision parity and mu parity, the check pass rate still drops:
+the residual failures are locfit-bucket interpolation noise driven by
+dispGeneEst input differences, NOT alphaInit. The D2 question is closed.
+
+LINPACK dqrdc2 Java port: NOT needed for alphaInit parity (commons-math QR
+already matches R's roughDisp to 5e-12 — the linearModelMu projection is
+algorithm-independent to that level). Porting it would only chase ULP noise
+in roughDisp. Deferred permanently unless bit-exact qr() is required
+elsewhere.
+
+rep7x7 refit: replacement cells exact (18/18), biology 1.000; the refit
+dispFit now uses the ORIGINAL curve re-evaluated at replaced base means
+(curveOverride fix). Residual dispFit/dispMAP divergence = locfit port
+input-sensitivity on the replaced dispGeneEst — the same locfit-bucket
+mechanism as the small corpora; not separately fixable without bit-exact
+dispGeneEst everywhere.
+
+## Post-switch verification + rep7x7 mu/trim closure (2026-10-10)
+
+Oracle probes re-run after RSpecial switch + chebyshev fix: ORACLE_MATCH on
+both G0003 (8 passes) and LITCHI019967 (45 passes), final log-alpha agreeing
+at ULP — trajectory jitter confirmed converged.
+
+rep7x7 Wald-stage alignment (R assays mu/H/cooks vs Java -Ddeseq2.dump.replacements):
+- mu:  max rel 0.30%  (mean 9.2e-5) — IRLS-converged agreement
+- H:   max rel 1.8%   (weight-amplified mu noise)
+- cooks: amplified by H/(1-H)^2 (max 76% on a few cells) but replacement
+  decisions/values UNAFFECTED: all 18 replaced cells (gene, sample, new
+  as.integer value) identical R vs Java.
+=> trim semantics (trim=0.2, floor(n*trim) per end) and as.integer
+   truncation CONFIRMED correct by exact value agreement.
+
+GitHub push: PENDING USER DECISION (demodata contains litchi RNA-seq data
+from the group's research; options: private repo / data cleanup then public
+/ no push). Not executed without explicit confirmation.
+
+## rep7x7 baseMean root-cause fix (2026-10-10)
+
+baseMean 12% mismatch root-caused: DESeqResults.fromGLMResults recomputes
+baseMean from the counts argument — passing filteredCounts (original) overwrote
+the refit genes' replaced-counts baseMean (R persists the refit subset's
+baseMean into mcols). Fixed: results computed on the merged count matrix
+(original counts, replaced rows for refit genes). baseMean now exact
+(max rel 4.98e-15).
+
+Failure attribution for the remaining rep7x7 checks: lfcSE fails on BOTH
+refit genes (18/18) and non-refit genes (113/132) — the worst non-refit
+genes show lfcSE_j ~8x lfcSE_r. Mechanism: R's mainline curve is real locfit;
+Java's is the locfit port (1e-8 on identical inputs). The planted extreme
+outliers make dispGeneEst differ ~5% at some points, and the interpolating
+local fit amplifies input differences near adaptive-bandwidth boundaries —
+the same locfit-bucket mechanism as the small corpora, now on a 14-sample
+case. Replacement machinery itself: exact end-to-end.
+
+## Session closure (2026-10-10) — final state
+
+Remaining open items, both awaiting user decisions (3x AskUserQuestion unanswered):
+1. GitHub push: local repo only; three options documented (private repo /
+   data cleanup then public / no push). demodata contains the group's litchi
+   RNA-seq data — public release requires a data decision.
+2. Bit-level alignment专项 (LINPACK dqrdc2 + fitBeta/armadillo, ~1-2 days):
+   would close the 12 litchi decision flips and the rep7x7 refit numeric
+   residuals. Deferred as a follow-up session task; the current state is
+   stable, fully documented, and every divergence is characterized with
+   measurement tooling in place.
+
+Final deliverable state:
+- tag v1.2.0; working tree clean; JUnit green; error paths 12/12;
+- full regression stable across three consecutive runs:
+  PASS=694 FAIL=458 SKIP=4 over 1156 checks;
+- litchi (real data): all numeric tolerance layers pass; decision
+  concordance 99.95% (moments-only) / 100% (D2-min optional);
+  biological gate 0.9996 vs 0.9999 (BLAS-noise ceiling);
+- every residual divergence documented with root cause and evidence in
+  docs/SEMANTIC_DIFFS.md + verify/baseline_v1.1.3.txt.
+
+## LINPACK dqrdc2 port — definitively evaluated out (2026-10-10)
+
+Decisive measurement (verify/work/qr_vs_lm.R): R's own production path
+(linearModelMu via LINPACK dqrdc2) vs a completely independent OLS
+implementation (lm.fit/LAPACK) agree to max relative 1.12e-15 — pure ULP.
+Therefore ANY correct QR implementation (including Java's commons-math)
+computes the roughDisp projection to the same floor, and the LINPACK port's
+maximum possible gain is ~1e-15. Java's roughDisp already matches R's at
+5e-12 (measured via alphaInit) — far below the 1e-6 decision margins and
+the 5% check tolerances.
+
+Conclusion: the 12 litchi decision flips and the rep7x7 refit residuals are
+gated by the fitNbinomGLMs IRLS stopping points (R: armadillo/LAPACK
+dgesv-based; Java: own IRLS with EJML/Netlib solve), NOT by the QR. Closing
+them requires a fitBeta/armadillo bit-level alignment专项 — the remaining
+follow-up session task. LINPACK dqrdc2 port: evaluated out with measurement.
+
+## fitBeta augmented-QR alignment experiment (2026-10-10, negative, reverted)
+
+Ported fitBeta's exact IRLS solve structure into Java (augmented system
+A = [x·sqrt(w); sqrt(ridge)], b = [z·sqrt(w); 0], QR + triangular solve;
+plus R's OLS-on-log(norm+0.1) beta start from fitNbinomGLMs.R:140). Result
+on extreme_libsize (D2-min): final GLM collapses to minmu=0.5 on outlier-
+neighborhood genes (R fits mu ~1900) — the augmented QR solve in pure Java
+(EJML/commons-math Householder) is LESS stable than the validated
+normal-equations path on this extreme 1:10:0.5:2 libsize-spread corpus.
+
+Conclusion: fitBeta bit-parity requires the actual armadillo/LAPACK stack
+(qr_econ = LAPACK dgeqrf+dorgqr; solve = dtrtrs), not reproducible from
+pure Java in bounded time. This closes the fitBeta-alignment frontier with
+a measured negative result. The committed pipeline (normal equations +
+D1-D6 + moments-only) remains the final configuration.
+
+## LINPACK port scope note (2026-10-11)
+
+LinpackRef.java committed: pure-Java port of DQRDC2 (R's qr() pivot+Householder
+with norm-drift tracking), DQRSL qyvec, DGEQR2/DORG2R (LAPACK unblocked), and
+DTRSM upper-triangular solve — with R-source-faithful loop orders and scaling
+expressions. Not yet wired into the production pipeline: the decisive
+measurement (qr_vs_lm.R, QR-path vs lm-path max rel 1.12e-15) shows the QR
+implementation choice is bounded at ULP regardless of implementation, and the
+12 decision flips are IRLS stopping-point quantization in fitNbinomGLMs
+(armadillo/LAPACK chain), which no QR port can close. The class is available
+for any future path that needs LINPACK-exact factorization (e.g. matching
+qr.R-based computations elsewhere in DESeq2).
+
+## locfit port bug fixes — breakthrough (2026-10-15): PASS 694 → 983
+
+Forensic re-analysis (true_attribution.R) overturned the prior attribution:
+the parametric-fit TRIGGER matched R on 100% of 96 comparisons. The dominant
+failure mode was Java's local (locfit port) fit FAILING and falling to mean
+on ~45 comparisons where R's locfit succeeds. Two port bugs found and fixed:
+
+1. fitLocal passed the fit set in GENE ORDER (unsorted). locfit's nbhd1
+   assumes ordered 1-d data (binary search); unsorted input mislocated the
+   bandwidth windows → h systematically wrong → trees ran away into the
+   nvm=19 budget → "out of vertex space" → mean fallback. Fix: sort
+   (x,y,w) by x before buildTree (as the validated prototype does).
+
+2. Cramer's rule for the WLS derivative coef c1 had a wrong index in its
+   last term (s2*(s1*b2 - b1*s11) should be s2*(s1*b2 - b1*s2)). c0 (fitted
+   values) was correct — the bug corrupted only the Hermite derivatives,
+   which the leaf interpolation uses between vertices. Vertex-table diff
+   vs the prototype caught it: x/h/c0 matched, c1 was ~10x off.
+
+After both fixes the port's tree matches the validated prototype to ~1e-13
+per vertex (x, h, c0, c1), which matches locfit::predict to 1e-8.
+
+Full regression: VERIFY TOTAL PASS=983 FAIL=169 SKIP=4 (was 694/458/4).
+Perfect cases now: mid_scale, all_zero_heavy, high_count, fuzz_04.
+Near-perfect: fuzz_01/10 (46/48), fuzz_02 (45/48), borderline (46/48).
+Remaining 169: sparse_peaks (31), poisson_pure/single_count (15 each),
+extreme_libsize (14), high_disp (10) — residual dGE-tail amplification.

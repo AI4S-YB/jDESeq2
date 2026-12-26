@@ -1,0 +1,209 @@
+DESeq2 Java Version — NOTICE
+=============================
+
+This software includes code derived from the following projects:
+
+1. DESeq2 (LGPL >= 3)
+   Copyright (C) 2014 Michael I. Love, Wolfgang Huber, Simon Anders
+   https://github.com/Bioconductor/DESeq2
+   Reference: Love, Huber & Anders (2014), Genome Biology 15:550
+   LFCShrink implements the Hmisc weighted quantile and table routines
+   as incorporated into DESeq2 1.34.0 R/core.R (Hmisc, Frank E. Harrell Jr
+   and contributors, https://cran.r-project.org/package=Hmisc).
+
+2. R Core Team C math library (GPL-2-or-later)
+   Copyright (C) 1995-2022 The R Core Team
+   Files ported in whole or in part: dnbinom.c, dgamma.c, polygamma.c,
+   pgamma.c, lgamma.c, dpois.c, pnorm.c, qnorm.c, pchisq.c, qf.c, qbeta.c,
+   pt.c (Robert Gentleman, Ross Ihaka and The R Core Team), qchisq.c,
+   qgamma.c, lbeta.c, pbeta.c, toms708.c (DiDonato and Morris, TOMS 708),
+   arithmetic, summary.c and related headers.
+
+3. glibc 2.35 libm (LGPL-2.1-or-later)
+   Copyright (C) 2018-2022 Free Software Foundation, Inc.
+   Files ported: e_pow.c, e_pow_log_data.c, e_exp.c, e_exp_data.c,
+   e_log.c, e_log_data.c, e_log2.c, e_log2_data.c, math_config.h.
+   RToms708 also adapts the reduced sin/cos algorithm and coefficients
+   for the psi reflection in dbl-64/s_sin.c, s_sincos.c, usncs.h and
+   sincostab.c, IBM Accurate Mathematical Library. GlibcPsiTrig uses the
+   same sources plus branred.c and branred.h for the digamma and trigamma
+   reflection (verify/oracle/gen_polygamma_trig.py). Copyright (C) 1997-2022
+   Free Software Foundation, Inc. Source checks: verify/oracle/gen_psi_coefficients.py.
+   GlibcHyperbolic adapts dbl-64/s_asinh.c and e_sinh.c. The SunPro
+   permission below is also retained in the source:
+   Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+   Developed at SunPro, a Sun Microsystems, Inc. business.
+   Permission to use, copy, modify, and distribute this software is freely
+   granted, provided that this notice is preserved.
+
+4. Apache Commons Math 3.6.1 (Apache License 2.0)
+   Copyright 2001-2016 The Apache Software Foundation
+   https://commons.apache.org/proper/commons-math/
+   See licenses/commons-math3-LICENSE.txt and commons-math3-NOTICE.txt
+   for upstream notices, including the MINPACK terms. This product includes
+   software developed by the University of Chicago, as Operator of Argonne
+   National Laboratory.
+
+5. EJML 0.43 (Apache License 2.0)
+   Copyright 2009-2023 Peter Abeles
+   https://ejml.org/
+
+6. dev.ludovic.netlib BLAS and LAPACK 3.0.4 (MIT)
+   Copyright 2020, 2021, Ludovic Henry
+   https://github.com/luhenry/netlib
+   See licenses/ludovic-netlib-MIT.txt for the unmodified header shared
+   by the eleven included Java source files. The 3.0.4 parent POM also
+   declares MIT. Discovery, JNI classes and native libraries are excluded.
+
+7. net.sourceforge.f2j:arpack_combined_all:0.1 (local file f2j-arpack-0.1.jar)
+   https://repo.maven.apache.org/maven2/net/sourceforge/f2j/arpack_combined_all/0.1/
+   The translations of the reference BLAS and LAPACK routines and their runtime
+   helpers (org.netlib.blas, org.netlib.lapack, org.netlib.err, org.netlib.util)
+   are the work of the Fortran-to-Java (f2j) system developed at the University
+   of Tennessee (Keith Seymour). org.j_paine.formatter is Jocelyn Paine's
+   Formatter package (http://www.j-paine.org/Formatter) as modified for f2j.
+   The POM published with that JAR declares "The BSD License" without
+   specifying a variant; this distribution applies the three-clause form and
+   keeps the reference LAPACK/BLAS notice of item 9. The source package of the
+   f2j compiler carries another statement for the compiler's own sources; both
+   are recorded in docs/LICENSE_REVIEW.md. The 60 ARPACK classes of that JAR
+   are excluded: nothing kept in the artifact names them, and ARPACK carries
+   its own license.
+
+8. locfit 1.5-9.4 (GPL-2-or-later, per package DESCRIPTION and README)
+   Catherine Loader; C sources carry Lucent Technologies copyright notices,
+   including Copyright (c) 1996-2001 Lucent Technologies in locfit.c.
+   Translated coefficient fitting, neighbourhood, eigen and interpolation paths.
+
+9. Reference LAPACK/BLAS 3.10.0 (source archive LICENSE)
+   Copyright (c) 1992-2021 The University of Tennessee and The University
+   of Tennessee Research Foundation. All rights reserved.
+   Copyright (c) 2000-2021 The University of California Berkeley.
+   All rights reserved.
+   Copyright (c) 2006-2021 The University of Colorado Denver.
+   All rights reserved.
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions are met:
+   - Redistributions of source code must retain the above copyright notice,
+     this list of conditions and the following disclaimer.
+   - Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer listed in
+     this license in the documentation and/or other materials provided with
+     the distribution.
+   - Neither the name of the copyright holders nor the names of its
+     contributors may be used to endorse or promote products derived from
+     this software without specific prior written permission.
+
+   The copyright holders provide no reassurances that the source code
+   provided does not infringe any patent, copyright, or any other
+   intellectual property rights of third parties. The copyright holders
+   disclaim any liability to any recipient for claims brought against
+   recipient by any third party for infringement of that parties
+   intellectual property rights.
+
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+   "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+   LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+   A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+   OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+   SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+   LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+   DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+   THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+   (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+10. LBFGSpp headers bundled with the installed RcppNumerical 0.7-0 (MIT)
+    LBFGS.h / Param.h:
+      Copyright (C) 2016-2026 Yixuan Qiu <yixuan.qiu@cos.name>
+    BFGSMat.h:
+      Copyright (C) 2020-2026 Yixuan Qiu <yixuan.qiu@cos.name>
+    LineSearchNocedalWright.h:
+      Copyright (C) 2016-2026 Yixuan Qiu <yixuan.qiu@cos.name>
+      Copyright (C) 2016-2026 Dirk Toewe <DirkToewe@GoogleMail.com>
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+    of the Software, and to permit persons to whom the Software is furnished to do
+    so, subject to the following conditions:
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+    The RcppNumerical wrapper.h consulted for optimizer settings separately
+    declares MPL 2.0; the whole RcppNumerical package is not described as MIT.
+    These provenance records do not replace a complete distribution-license audit.
+
+11. Eigen 3.3.9 SSE2 pexp<Packet2d> (MPL-2.0)
+    Copyright (C) 2007 Julien Pommier
+    Copyright (C) 2008-2009 Gael Guennebaud
+    https://mozilla.org/MPL/2.0/
+    src/Core/arch/SSE/MathFunctions.h and src/Core/products/GeneralMatrixVector.h,
+    translated in ApeglmEigenMath.java for the frozen apeglm C++ objective's
+    exponent and matrix-vector packet arithmetic.
+
+12. R 4.1.2 base graphics and grDevices, with the DESeq2 1.34.0 and
+    geneplotter 1.72.0 MA plot recipe. R graphics sources are distributed
+    under GPL-2.0-or-later. See RMaPdf, RPlotAxis and RPlotFont, including
+    the reference device's metadata strings for byte-compatible output.
+    RWriteTable also translates R's format.c, printutils.c and utils/io.c.
+
+    The graphics resources below are from R 4.1.2 grDevices/inst, preserved
+    unmodified under org/deseq2/analysis/pdf in the artifact:
+    - Helvetica.afm, Helvetica-Bold.afm: Copyright (c) 1985, 1987, 1989,
+      1990, 1997 Adobe Systems Incorporated. All Rights Reserved.
+      Helvetica is a trademark of Linotype-Hell AG and/or its subsidiaries.
+      The Adobe Core 14 AFM permission terms accompany them in MustRead.html.
+    - ISOLatin1.enc (R grDevices), srgb.flate (sRGB IEC61966-2.1 profile,
+      Copyright (c) 1998 Hewlett-Packard Company).
+    No font programs or previously generated plot pages are included.
+
+13. ashr 2.2.63 (GPL-3.0-or-later), Matthew Stephens, Peter Carbonetto,
+    David Gerard, Mengyin Lu, Lei Sun, Jason Willwerscheid and contributors.
+    AshrShrink adapts the normal-mixture shrinkage, exclusions, scale grid,
+    likelihood, pruning and posterior moments. https://cran.r-project.org/package=ashr
+
+14. mixsqp 0.3-54 (MIT), https://cran.r-project.org/package=mixsqp
+    Copyright (c) 2017-2020 Youngseok Kim, Peter Carbonetto, Matthew Stephens,
+    Mihai Anitescu. MixSqp adapts the equal-weight full-matrix EM updates,
+    active-set quadratic subproblems and backtracking search. The full MIT
+    permission and disclaimer reproduced in item 10 also apply to these portions.
+    The small minimum-norm solver follows reference LAPACK 3.10.0 (item 9).
+
+Portions of this software were generated from the source code of the
+above projects. Modifications include: translation from C/R/C++ to
+Java, algorithmic restructuring for the Java runtime environment, and
+addition of differential verification infrastructure.
+
+15. apeglm 1.16.0 and further provenance
+    ApeglmShrink and ApeglmEigenMath adapt apeglm 1.16.0 by Anqi Zhu, Joshua
+    Zitovsky, Joseph Ibrahim and Michael Love, the empirical Bayes shrinkage
+    of GLM coefficients used by DESeq2::lfcShrink. The DESCRIPTION of apeglm
+    1.16.0 states "GPL-2"; the package was submitted to Bioconductor as
+    "GPL (>=2)" and the version was pinned at a reviewer's request
+    (Bioconductor/Contributions issue 446). This work distributes that
+    translation under GNU GPL version 3 or later on that basis, as recorded in
+    docs/LICENSE_REVIEW.md. The Eigen and optimizer notices above are not
+    licenses for the entire R package.
+    Independent filtering follows DESeq2 and genefilter 1.76.0 (Artistic-2.0).
+    ICC profile sRGB IEC61966-2.1, uncompressed SHA-256
+    2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e,
+    Copyright (c) 1998 Hewlett-Packard Company, is used in the emitted PDF. It
+    is redistributed unmodified from the R 4.1.2 grDevices resources so that
+    the PDFs stay byte-equal to the reference; the file carries no explicit
+    redistribution terms beyond its copyright notice.
+
+See LICENSE and the bundled licenses/ directory for license texts, and
+docs/LICENSE_REVIEW.md for the review record and the residual risks accepted
+there on 2026-12-22 by delegation of the project owner. Those decisions are an
+engineering judgement, not legal advice, and do not constitute a release
+sign-off.

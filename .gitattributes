@@ -1,0 +1,26 @@
+# Line endings are pinned so that a checkout is byte-identical on every
+# platform: the release JAR embeds LICENSE/NOTICE, and the shell runners are
+# executed by both Git Bash and WSL (CRLF breaks them there).
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary payload: never normalize.
+*.jar binary
+*.bin binary
+*.flate binary
+*.png binary
+*.pdf binary
+*.pyc binary
+*.so binary
+*.dll binary
+*.dylib binary
+
+# Reference outputs and raw input data keep their original bytes (some of
+# these carry CRLF from the originating Windows tools on purpose).
+# Preserve third-party license texts as supplied, including line endings.
+licenses/*.txt -text
+*.xls -text
+demodata/*.csv -text
+demodata/*.info -text
+test_data/*.csv -text

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "source": "docs/最终优化和收尾方案.md section 2.5",
+  "confirmation": {
+    "date": "2026-12-21",
+    "by": "project owner",
+    "statement": "Adopt the proposed performance thresholds (summary of the owner decision).",
+    "context": "Reply to the proposal of adopting the plan's suggested thresholds of section 2.5, made after the measured ratios of candidate e2b8a7fb had been reported. The numbers below are the plan's own and were not changed after seeing a result; bench/evaluate_performance.py judges every timed scenario against them and leaves the sign-off false when one fails."
+  },
+  "scenarios": {
+    "mid_scale": {"kind": "fair", "dimension": "small 12-sample data, four comparisons"},
+    "litchi_real": {"kind": "fair", "dimension": "real 12-sample data (about 22k genes), four comparisons"},
+    "original": {"kind": "original", "dimension": "original three-file workflow: apeglm shrinkage and PDFs"},
+    "sparse_peaks": {"kind": "fair", "dimension": "sparse counts, few genes"},
+    "high_count": {"kind": "fair", "dimension": "high counts, few genes"},
+    "extreme_libsize": {"kind": "fair", "dimension": "extreme library sizes, few genes"},
+    "apple107": {"kind": "fair", "dimension": "real 45k-gene 6-sample data, single pair"},
+    "rep7x7": {"kind": "fair", "dimension": "14 samples, 7 against 7: outlier replacement and refit"},
+    "apple_factorial": {"kind": "fair", "dimension": "24 samples, stage x genotype: multi-coefficient LRT"}
+  },
+  "warm_core_scenarios": ["mid_scale", "litchi_real"],
+  "end_to_end": {"median_ratio_max": 1.2, "p95_ratio_max": 1.5},
+  "geometric_mean_ratio_max": 1.0,
+  "peak_rss": {"median_ratio_max": 1.5},
+  "samples": {"warmup_pairs_min": 5, "measured_pairs_min": 20},
+  "not_timed": [
+    "designs with hundreds of samples: no strict-corpus case exists",
+    "VST, rlog and the normal and ashr shrinkage entry points: the original workflow times apeglm only",
+    "GeneralDesignCLI multi-factor Wald designs: the factorial case times three likelihood ratio tests",
+    "product timing on Windows and macOS: every timed process runs on the one WSL reference host"
+  ]
+}

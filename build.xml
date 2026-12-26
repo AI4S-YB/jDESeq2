@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="DESeq2Java" default="compile" basedir=".">
+    <description>
+        DESeq2 Java Implementation - Differential gene expression analysis
+    </description>
+
+    <!-- NetBeans Integration -->
+    <import file="nbproject/build-impl.xml" optional="true"/>
+
+    <!-- Project properties -->
+    <property name="src.dir" location="src/main/java"/>
+    <property name="test.dir" location="src/test/java"/>
+    <property name="build.dir" location="build"/>
+    <property name="classes.dir" location="${build.dir}/classes"/>
+    <property name="test-classes.dir" location="${build.dir}/test-classes"/>
+    <property name="lib.dir" location="lib"/>
+    <property name="reports.dir" location="${build.dir}/reports"/>
+
+    <!-- Compiler settings: release 11 for cross-JDK-safe API/bytecode pinning -->
+    <property name="javac.release" value="11"/>
+    <property name="javac.debug" value="true"/>
+
+    <!-- Classpath for compilation -->
+    <path id="compile.classpath">
+        <fileset dir="${lib.dir}" includes="**/*.jar" erroronmissingdir="false"/>
+    </path>
+
+    <!-- Classpath for tests -->
+    <path id="test.classpath">
+        <path refid="compile.classpath"/>
+        <pathelement location="${classes.dir}"/>
+        <pathelement location="${test-classes.dir}"/>
+    </path>
+
+    <!-- Initialize build directories -->
+    <target name="init">
+        <mkdir dir="${classes.dir}"/>
+        <mkdir dir="${test-classes.dir}"/>
+        <mkdir dir="${lib.dir}"/>
+        <mkdir dir="${reports.dir}"/>
+    </target>
+
+    <!-- Clean build artifacts -->
+    <target name="clean" description="Clean build directories">
+        <delete dir="${build.dir}"/>
+    </target>
+
+    <!-- Compile main source code -->
+    <target name="compile" depends="init" description="Compile Java source code">
+        <javac srcdir="${src.dir}"
+               destdir="${classes.dir}"
+               release="${javac.release}"
+               debug="${javac.debug}"
+               encoding="UTF-8"
+               includeantruntime="false">
+            <classpath refid="compile.classpath"/>
+        </javac>
+        <!-- GlibcLog must load its table from the classpath, not the source tree. -->
+        <copy file="${src.dir}/org/deseq2/math/glibc_log_data.bin"
+              tofile="${classes.dir}/org/deseq2/math/glibc_log_data.bin"/>
+        <!-- R's MA device uses its own AFM metrics and ICC profile, not host fonts. -->
+        <copy todir="${classes.dir}">
+            <fileset dir="src/main/resources" includes="org/deseq2/analysis/pdf/*"/>
+        </copy>
+        <echo message="Compilation complete"/>
+    </target>
+
+    <!-- Compile test source code -->
+    <target name="compile-tests" depends="compile" description="Compile test code">
+        <javac srcdir="${test.dir}"
+               destdir="${test-classes.dir}"
+               release="${javac.release}"
+               debug="${javac.debug}"
+               encoding="UTF-8"
+               includeantruntime="false">
+            <classpath refid="test.classpath"/>
+        </javac>
+        <echo message="Test compilation complete"/>
+    </target>
+
+    <!-- Run all tests — fail-closed: any failure or error blocks the build -->
+    <target name="test" depends="compile-tests" description="Run JUnit tests (fail-closed)">
+        <junit printsummary="yes" haltonfailure="yes" haltonerror="yes" fork="yes">
+            <classpath refid="test.classpath"/>
+            <!-- printsummary owns the console summary; keep details in a report. -->
+            <formatter type="plain" usefile="true"/>
+            <formatter type="xml"/>
+            <batchtest todir="${reports.dir}">
+                <fileset dir="${test.dir}">
+                    <include name="**/*Test.java"/>
+                    <exclude name="**/Abstract*.java"/>
+                    <exclude name="**/Diagnostic*.java"/>
+                </fileset>
+            </batchtest>
+        </junit>
+        <fail message="Some JUnit tests failed. See build/reports/ for details." if="junit.failed"/>
+    </target>
+
+    <!-- Run a single test class -->
+    <target name="test-single" depends="compile-tests" description="Run a single test class">
+        <fail unless="test.class" message="Must specify -Dtest.class=ClassName"/>
+        <junit printsummary="yes" haltonfailure="yes" haltonerror="yes" fork="yes">
+            <classpath refid="test.classpath"/>
+            <!-- printsummary owns the console summary; keep details in a report. -->
+            <formatter type="plain" usefile="true"/>
+            <test name="org.deseq2.${test.class}" todir="${reports.dir}"/>
+        </junit>
+    </target>
+
+    <!-- Build everything -->
+    <target name="all" depends="clean,compile,compile-tests,test" description="Clean build and test"/>
+
+    <!-- Create JAR -->
+    <target name="jar" depends="compile" description="Create JAR file">
+        <jar destfile="${build.dir}/deseq2.jar" basedir="${classes.dir}">
+            <manifest>
+                <attribute name="Implementation-Title" value="DESeq2 Java"/>
+                <attribute name="Implementation-Version" value="2.0.0"/>
+                <attribute name="Main-Class" value="org.deseq2.DESeqAnalysis"/>
+                <attribute name="Class-Path" value=". ../lib/commons-math3-3.6.1.jar ../lib/ejml-all-0.43.1.jar ../lib/ludovic-blas-3.0.4.jar ../lib/ludovic-lapack-3.0.4.jar ../lib/ludovic-arpack-3.0.4.jar ../lib/f2j-arpack-0.1.jar"/>
+            </manifest>
+        </jar>
+        <echo message="JAR created: ${build.dir}/deseq2.jar"/>
+    </target>
+
+    <!-- Create fat JAR (all-in-one JAR with dependencies) -->
+    <target name="fat-jar" depends="compile" description="Create fat JAR with all dependencies">
+        <echo message="Creating fat JAR with dependencies..."/>
+
+        <!-- Create fat JAR using zipgroupfileset (faster than unzip/copy) -->
+        <jar destfile="${build.dir}/deseq2-fat.jar" duplicate="preserve">
+            <!-- Include compiled classes (archived debug mains are excluded by pattern
+                 in case stale .class files linger in build/classes) -->
+            <fileset dir="${classes.dir}">
+                <exclude name="org/deseq2/Debug*"/>
+                <exclude name="org/deseq2/Test*"/>
+                <exclude name="org/deseq2/Trace*"/>
+                <exclude name="org/deseq2/Diagnose*"/>
+                <exclude name="org/deseq2/RunJ21vsT21Only*"/>
+                <exclude name="org/deseq2/test/*"/>
+            </fileset>
+
+            <!-- Merge all dependency JARs -->
+            <zipgroupfileset dir="${lib.dir}">
+                <include name="**/*.jar"/>
+                <!-- Exclude test libraries from fat JAR -->
+                <exclude name="**/junit*.jar"/>
+                <exclude name="**/hamcrest*.jar"/>
+            </zipgroupfileset>
+
+            <!-- Custom manifest -->
+            <manifest>
+                <attribute name="Implementation-Title" value="DESeq2 Java (Fat JAR)"/>
+                <attribute name="Implementation-Version" value="2.0.0"/>
+                <attribute name="Main-Class" value="org.deseq2.DESeqAnalysis"/>
+                <attribute name="Built-By" value="${user.name}"/>
+            </manifest>
+
+            <!-- Exclude signature files to avoid conflicts -->
+            <fileset dir="${classes.dir}">
+                <exclude name="META-INF/*.SF"/>
+                <exclude name="META-INF/*.DSA"/>
+                <exclude name="META-INF/*.RSA"/>
+            </fileset>
+        </jar>
+
+        <echo message=""/>
+        <echo message="================================================"/>
+        <echo message="Fat JAR created: ${build.dir}/deseq2-fat.jar"/>
+        <length file="${build.dir}/deseq2-fat.jar" property="fatjar.bytes"/>
+        <echo message="Size: ${fatjar.bytes} bytes"/>
+        <echo message="================================================"/>
+        <echo message=""/>
+        <echo message="Note: Native libraries (.so) are NOT included in fat JAR."/>
+        <echo message="      They must be in lib/ directory when running."/>
+        <echo message=""/>
+        <echo message="Usage:"/>
+        <echo message="  java -Djava.library.path=lib -jar build/deseq2-fat.jar &lt;args&gt;"/>
+        <echo message=""/>
+    </target>
+
+    <!-- Create distribution directory -->
+    <target name="dist" depends="jar" description="Create distribution package">
+        <mkdir dir="${build.dir}/dist"/>
+        <copy todir="${build.dir}/dist">
+            <fileset dir="${build.dir}" includes="deseq2.jar"/>
+        </copy>
+        <copy todir="${build.dir}/dist/lib">
+            <fileset dir="${lib.dir}" includes="**/*.jar"/>
+        </copy>
+        <copy todir="${build.dir}/dist/native">
+            <fileset dir="${lib.dir}" includes="**/*.so"/>
+        </copy>
+        <copy todir="${build.dir}/dist" file="run_with_native_openblas.sh"/>
+        <chmod file="${build.dir}/dist/run_with_native_openblas.sh" perm="755"/>
+        <echo message="Distribution created: ${build.dir}/dist"/>
+    </target>
+
+    <!-- Create fat JAR distribution -->
+    <target name="dist-fat" depends="fat-jar" description="Create distribution with fat JAR">
+        <mkdir dir="${build.dir}/dist-fat"/>
+        <copy todir="${build.dir}/dist-fat">
+            <fileset dir="${build.dir}" includes="deseq2-fat.jar"/>
+        </copy>
+        <copy todir="${build.dir}/dist-fat/lib">
+            <fileset dir="${lib.dir}" includes="**/*.so"/>
+        </copy>
+
+        <!-- Create run script for fat JAR -->
+        <echo file="${build.dir}/dist-fat/run.sh">#!/bin/bash
+# Run DESeq2 Fat JAR
+# Usage: ./run.sh &lt;count_matrix.csv&gt;
+
+SCRIPT_DIR="$( cd "$( dirname "$${BASH_SOURCE[0]}" )" &amp;&amp; pwd )"
+
+java -Xmx4g \
+     -Djava.library.path="$${SCRIPT_DIR}/lib" \
+     -Ddev.ludovic.netlib.blas.nativeLib=openblas \
+     -Ddev.ludovic.netlib.lapack.nativeLib=openblas \
+     -jar "$${SCRIPT_DIR}/deseq2-fat.jar" "$@"
+</echo>
+        <chmod file="${build.dir}/dist-fat/run.sh" perm="755"/>
+
+        <echo message="Fat JAR distribution created: ${build.dir}/dist-fat"/>
+        <echo message="  - deseq2-fat.jar (all dependencies included)"/>
+        <echo message="  - lib/ (native libraries only)"/>
+        <echo message="  - run.sh (execution script)"/>
+    </target>
+</project>

@@ -1,0 +1,13 @@
+case,java_expect,ref_expect,note
+empty,fail,fail,zero-byte input must be rejected by both
+header_only,fail,fail,no data rows
+one_column,fail,fail,gene ids without count columns
+ragged_row,fail,fail,row shorter than header
+non_integer,fail,fail,decimal counts violate integer contract
+negative_counts,fail,fail,negative counts are invalid for NB model
+alpha_in_counts,fail,fail,non-numeric field
+duplicated_columns,fail,fail,both reject degenerate all-constant data (Java: DispersionFit.fitMean throws; R: dispersion fit aborts) - error TEXT diverges by design
+all_constant,fail,fail,R aborts ("all genes have equal values"); Java throws in DispersionFit.fitMean - both reject, text diverges
+all_singletons,fail,fail,R crashes in dispersion grid ("newsplit"); Java SizeFactorEstimator throws on all-zero geometric means - both reject, text diverges
+extreme_libsize_harsh,fail,fail,R dispersion fit collapses under 1:5000 library spread; Java DispersionFit.fitMean throws - both reject, text diverges
+missing_file,fail,fail,absent counts.csv

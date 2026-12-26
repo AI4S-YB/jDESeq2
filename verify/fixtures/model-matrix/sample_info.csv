@@ -1,0 +1,13 @@
+sample,batch,condition,line,dose
+s01,b,B,L1,1.5
+s02,a,B,L2,2
+s03,b,A,L3,0.3
+s04,a,A,L1,4
+s05,b,B,L2,5
+s06,a,B,L3,6
+s07,b,A,L1,7
+s08,a,A,L2,8
+s09,b,B,L3,9
+s10,a,B,L1,10
+s11,b,A,L2,11
+s12,a,A,L3,12

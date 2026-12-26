@@ -1,0 +1,18 @@
+{
+  "bits": {
+    "J15_vs_J21_results.all.xls.bits": "1577757fc13476fe29ce99089a6845ab1de5ab9105f443efe335d62853e7f188",
+    "J15_vs_J21_results.padj01.logFC2.xls.bits": "f65dca89c5f54c405c6653bc329d98595fe3392cc7b58fecdbfd152a3dcf1521"
+  },
+  "files": {
+    "J15_vs_J21_MAplot.pdf": "fee5377b2aff466c2bcdbc4ba5b55f4afbf9d4da95b1ac3bbd7e0339e9d2e56b",
+    "J15_vs_J21_results.all.xls": "1f198d4b01af5f022461aefdcbe517e2ff1d9799ad0601a42cc1111011e3d7e4",
+    "J15_vs_J21_results.padj01.logFC2.xls": "47d89b5d335bb461657b9a294408f2dc6b68d3d4c86c2100a0b4f0e4b9d867e2"
+  },
+  "inputs": {
+    "comp.info": "64a6f943ffc57826530cbec861e0573a7423fb1bcce810dd2a53ccf19e614b0f",
+    "counts.tsv": "819c2fdf63fff52e5edb081539a3baf3dbc2de559dc47439a4ca07896349d37a",
+    "sample.info": "3eeaadff8425f792035ffe9289c96b8ddc09f32b72f4ddcc03e4f87ad6bdd6ce"
+  },
+  "pdf_epoch": 946684801,
+  "source": "R 4.1.2 / DESeq2 1.34.0 / apeglm 1.16.0 / geneplotter 1.72.0, original DiffAnalysis.r; synthetic constant_expr 6-sample subset, reordered columns and sums 10/11"
+}

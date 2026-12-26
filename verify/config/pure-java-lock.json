@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "version": "2.0.0",
+  "main": "org.deseq2.DiffAnalysis",
+  "target_class_major": 55,
+  "runtime": {
+    "commons-math3-3.6.1.jar": {"name": "commons-math3", "group": "org.apache.commons", "version": "3.6.1", "sha256": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308", "classes": 1301, "license": "Apache-2.0"},
+    "ejml-core-0.43.jar": {"name": "ejml-core", "group": "org.ejml", "version": "0.43", "sha256": "824f3685bc38d5deae1cc1eeec233e1c34b0c5be9ce1c4e729deb4ee90194dd8", "classes": 202, "license": "Apache-2.0"},
+    "ejml-ddense-0.43.jar": {"name": "ejml-ddense", "group": "org.ejml", "version": "0.43", "sha256": "09af284c5209e084717b4cff9e9855a8c8298b26c297b70fb7e0462d012d88a8", "classes": 148, "license": "Apache-2.0"},
+    "ludovic-blas-3.0.4.jar": {"name": "blas", "group": "dev.ludovic.netlib", "version": "3.0.4", "sha256": "5faf98b7aeddbd2eafca6bc7d2535e5c98a06f8b73b664991c48a0953c3b7a65", "classes": 7, "license": "MIT"},
+    "ludovic-lapack-3.0.4.jar": {"name": "lapack", "group": "dev.ludovic.netlib", "version": "3.0.4", "sha256": "39922d35780fab6212242b177ff3de9a9f0968f12e5ce0f1582ee506fa03c01d", "classes": 4, "license": "MIT"},
+    "f2j-arpack-0.1.jar": {"name": "arpack_combined_all", "group": "net.sourceforge.f2j", "version": "0.1", "sha256": "9964fb948ef213548a79b23dd480af9d72f1450824fa006bbfea211ac1ffa6dc", "classes": 855, "excluded": "org/netlib/arpack/** (60 classes): nothing kept in the artifact names them and ARPACK carries its own license", "license_review": "POM declares The BSD License without a variant; applied as the three-clause BSD form by the decision of 2026-12-22 recorded in verify/config/license-decision.json; docs/LICENSE_REVIEW.md"}
+  },
+  "license_texts": {
+    "licenses/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "licenses/Artistic-2.0.txt": "4cabb00406b10ab960d3ebb5c14e5042cf54d2b970cc4047588aa28c703525fe",
+    "licenses/GPL-2.txt": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+    "licenses/GPL-3.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "licenses/LGPL-2.1.txt": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+    "licenses/LGPL-3.txt": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+    "licenses/MPL-2.0.txt": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+    "licenses/commons-math3-LICENSE.txt": "64f23963615950bad9ddd31569a7f09afbbe11b81d94873ffd9b1cac6081a11d",
+    "licenses/commons-math3-NOTICE.txt": "5495442a32bfc2b93b4a8f2c34c5c218d16cca434aa5684fb953d9419120e3fa",
+    "licenses/ludovic-netlib-MIT.txt": "4ad4f9dd0276d2f5e5da7cf0568785cddfbef8805e9a3916e0c73c428d21d408"
+  },
+  "resources": {
+    "org/deseq2/analysis/pdf/Helvetica-Bold.afm": "8b697881c8ee617a177f6f2e2bbc88570b9fd2b9f0e89ecfc0f5507878f988fc",
+    "org/deseq2/analysis/pdf/Helvetica.afm": "db772f2830fb6d000907791d8d26a12524d96943a9a739e520ee855c6b25c96f",
+    "org/deseq2/analysis/pdf/ISOLatin1.enc": "156f48d7b3ce1bc502f9eece4ef57ac538105c49626d999f5fc280341a15646d",
+    "org/deseq2/analysis/pdf/MustRead.html": "8a4d66d7f0a69eaaa585a312db1f7f6619a1e84f8f2d246305846bfdd7ffff0c",
+    "org/deseq2/analysis/pdf/srgb.flate": "a2d27e3a18f251117ba9864fa1141a7b2ed6f3d406f013785b932d0a0da2982d",
+    "org/deseq2/math/glibc_log_data.bin": "c26af2ad9c57bf0b64d2d1b93b1e911170e63c39d7bf69bfe423b9e8770a8f4c"
+  }
+}

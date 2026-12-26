@@ -1,0 +1,40 @@
+# DESeq2 Java vs R — canonical tolerance configuration (single source of truth)
+#
+# Columns:
+#   metric     column name in results/dispersions/size_factors CSVs
+#   type       rel  : err = |java - ref| / (|ref| + floor)
+#               gene_set : gene sets must be identical (pass_rate must be 1.0)
+#   tol        tolerance; probabilities (pvalue/padj) are compared in log10 space:
+#               err = |log10(java+pfloor) - log10(ref+pfloor)|, must be <= tol
+#   floor      denominator floor for rel comparisons (guards near-zero refs);
+#               for log2FoldChange the floor 1e-3 is the absolute log2-space
+#               precision contract: IRLS terminal noise is ~1e-5 ABSOLUTE on
+#               small-LFC genes, so a pure relative gate is meaningless there
+#               (G0044-class: |dlfc|=3.5e-6 at lfc=0.0034 -> rel=1.04e-3)
+#   pass_rate  minimum fraction of genes meeting tolerance for the metric to PASS
+#   applies    results | dispersions | size_factors
+#
+# Layers (see verify/README.md "容差分层论证"):
+#   L1 quasi-exact  (size_factors, baseMean)        expected to hold at ~1e-12
+#   L2 linear       (lfc, lfcSE, stat, dispersions) current-known gaps documented
+#   L3 log-space    (pvalue, padj)                  dispersion error propagates
+#   L4 biological   (biological_significance)       padj<0.05 concordance, must not regress
+metric,type,tol,floor,pass_rate,applies
+gene_set,gene_set,0,0,1.0000,results
+size_factors,rel,1e-9,0,1.0000,size_factors
+baseMean,rel,1e-9,0,1.0000,results
+dispGeneEst,rel,0.01,1e-8,0.9500,dispersions
+dispFit,rel,0.05,1e-8,0.9000,dispersions
+dispMAP,rel,0.05,1e-8,0.9500,dispersions
+log2FoldChange,rel,0.001,1e-3,0.9900,results
+#   lfcSE/stat at 2e-3: error-propagation consistency — stat = lfc/lfcSE
+#   compounds two L2 gates (1e-3 + 1e-3); the corpus-wide worst
+#   non-wall case is 1.39e-3 (SC0021). The MAP-endpoint wall class
+#   (fuzz_08 G0045 lfcSE 0.9%) still exceeds it and stays failing.
+lfcSE,rel,0.002,1e-6,0.9900,results
+stat,rel,0.002,1e-3,0.9900,results
+pvalue,log,0.01,1e-300,0.9900,results
+padj,log,0.01,1e-300,0.9900,results
+biological,biological,0.05,0,0.9999,results
+lrt_stat,rel,0.05,1e-8,0.7500,lrt
+lrt_pvalue,log,0.1,1e-300,0.8500,lrt

@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "repository": "https://repo.maven.apache.org/maven2",
+  "scope": "Local comparisons against original Central binaries and metadata, 2026-12-13; hashes are not legal clearance. No source archive is executed. license_signoff follows verify/config/license-decision.json of 2026-12-22, taken by delegation of the project owner.",
+  "artifacts": {
+    "commons-math3-3.6.1.jar": {
+      "pom_sha256": "fad72336ea7d7dd06da103144e3740db508fa4b17d9c54d7847737edc24a7e60",
+      "sources_sha256": "e2ff85a3c360d56c51a7021614a194f3fbaf224054642ac535016f118322934d",
+      "basis": "META-INF/LICENSE.txt and META-INF/NOTICE.txt in the original binary, including supplemental terms"
+    },
+    "ejml-core-0.43.jar": {
+      "pom_sha256": "8bdafcf3667b77d8082c5b8b25aa48d0de2f453897c7cb5825784655c0cc03d1",
+      "sources_sha256": "544750c38c96b3284207b07f24a802b2bb86ed6c33cd2bfb04bd7b4d280513ff",
+      "basis": "Apache-2.0 POM; source headers including pabeles/concurrency; generated EjmlVersion has no header"
+    },
+    "ejml-ddense-0.43.jar": {
+      "pom_sha256": "93e67f595254d6aa24e4be905abf480242e0332353ed52f12eff7f8f0de03cd9",
+      "sources_sha256": "9130ff112815c09323aae02ab2af5f55c8d1609e6df8a062cecc022b95aeefae",
+      "basis": "Apache-2.0 POM and 145 Java source headers"
+    },
+    "ludovic-blas-3.0.4.jar": {
+      "parent": "dev.ludovic.netlib:parent:3.0.4",
+      "parent_pom_sha256": "880a8aecab6dd8bd19a3dd10e219cd441f77cf48aaa474bf4810fc2155223ff0",
+      "sources_sha256": "02ef7d5ee9b989021d61bb5b2ac19742d718e25ae49ed3d067404bae785925ea",
+      "basis": "MIT in parent POM and all seven retained Java source headers; licenses/ludovic-netlib-MIT.txt"
+    },
+    "ludovic-lapack-3.0.4.jar": {
+      "parent": "dev.ludovic.netlib:parent:3.0.4",
+      "parent_pom_sha256": "880a8aecab6dd8bd19a3dd10e219cd441f77cf48aaa474bf4810fc2155223ff0",
+      "sources_sha256": "287fd4baf569c1601ca9638e03794634fe6187fa474cb258f96f7571ebe40991",
+      "basis": "MIT in parent POM and all four retained Java source headers; licenses/ludovic-netlib-MIT.txt"
+    },
+    "f2j-arpack-0.1.jar": {
+      "pom_sha256": "980182957f365838488b7deb5e1dac58d10f577156c08bb5c8eb7ddf5e979950",
+      "sources_sha256": null,
+      "basis": "POM states The BSD License without a variant; source classifier returned 404. Decision of 2026-12-22: applied as the three-clause BSD form with the reference LAPACK/BLAS notice retained; the f2j 0.8 source package states another license for the compiler's own sources (docs/LICENSE_REVIEW.md). Only the f2j LAPACK/BLAS translations, their error handler and runtime helpers are assembled into the artifact; the 60 ARPACK classes are excluded because no kept class names them and ARPACK carries its own license."
+    }
+  },
+  "license_signoff": true
+}

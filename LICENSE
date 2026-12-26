@@ -1,0 +1,44 @@
+DESeq2 Java Version
+Copyright (C) 2024-2026 DESeq2 Java Team
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+------------------------------------------------------------------------------
+LICENSE COMPATIBILITY NOTES (not legal advice — consult counsel):
+
+This Java implementation is a derivative work of:
+- DESeq2 1.34.0 (LGPL >= 3) — Love, Huber, Anders (2014)
+- R 4.1.2 C math library (GPL-2-or-later) — R Core Team
+- glibc 2.35 libm (LGPL-2.1-or-later) — FSF
+
+The project license above does not change any upstream terms. The
+full GPL v3 text is provided in licenses/GPL-3.txt. See NOTICE and
+licenses/ for additional terms and attribution. This is not a finding
+that every component of a combined distribution is compatible.
+
+Third-party dependencies bundled in the JARs:
+- Apache Commons Math 3.6.1 — Apache License 2.0
+- EJML 0.43 (core + ddense) — Apache License 2.0
+- dev.ludovic.netlib 3.0.4 (pure package: BLAS and LAPACK) — MIT
+- net.sourceforge.f2j:arpack_combined_all:0.1 — POM declares BSD;
+  review the exact terms and source for each bundled component.
+
+The build-input snapshot and dependency hashes are not a certification
+of complete corresponding-source delivery. Before redistribution review
+the obligations for all translated code and bundled resources, including
+apeglm, f2j, Eigen and the ICC profile. See NOTICE for provenance.
+
+THE AUTHORS DISCLAIM ALL WARRANTIES. THIS SOFTWARE IS PROVIDED FOR
+SCIENTIFIC RESEARCH PURPOSES AND SHOULD BE VALIDATED BEFORE
+PRODUCTION USE.

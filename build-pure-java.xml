@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="DESeq2Java-PureJava" default="pure-java-fat-jar" basedir=".">
+    <description>
+        DESeq2 Pure Java Build - Creates minimal fat-jar without native libraries
+    </description>
+
+    <!-- Import main build file -->
+    <import file="build.xml"/>
+
+    <!-- Pure Java specific properties -->
+    <property name="pure.java.dir" location="${build.dir}/pure-java"/>
+
+    <!-- Create Pure Java fat JAR (minimal - no native libraries) -->
+    <target name="pure-java-fat-jar" depends="compile" description="Create Pure Java fat JAR without native dependencies">
+        <echo message="Creating Pure Java fat JAR (no native libraries)..."/>
+
+        <!-- Define Pure Java runtime JARs only (exclude native libs) -->
+        <jar destfile="${build.dir}/deseq2-pure-java.jar" duplicate="preserve"
+             modificationtime="2000-01-01T00:00:00Z">
+            <!-- The legacy platform discovery helper is not used by the pure backend. -->
+            <fileset dir="${classes.dir}">
+                <exclude name="org/deseq2/util/PlatformNativeLoader*.class"/>
+            </fileset>
+
+            <!-- Merge dependency JARs, stripping JNI .so/.dll/.dylib from
+                 the ludovic JARs so the pure JAR carries zero native payload -->
+            <zipfileset src="${lib.dir}/commons-math3-3.6.1.jar"/>
+            <!-- Legacy netlib-java factories and unused ludovic ARPACK are not
+                 in the production dependency closure. F2J supplies the kernels. -->
+            <zipfileset src="${lib.dir}/ejml-core-0.43.jar"/>
+            <zipfileset src="${lib.dir}/ejml-ddense-0.43.jar"/>
+            <zipfileset src="${lib.dir}/ludovic-blas-3.0.4.jar">
+                <exclude name="**/*.so"/>
+                <exclude name="**/*.dll"/>
+                <exclude name="**/*.dylib"/>
+                <exclude name="**/*.jnilib"/>
+                <exclude name="**/InstanceBuilder.class"/>
+                <exclude name="**/JNI*.class"/>
+                <exclude name="**/Native*.class"/>
+                <exclude name="META-INF/*.SF"/>
+                <exclude name="META-INF/*.DSA"/>
+                <exclude name="META-INF/*.RSA"/>
+            </zipfileset>
+            <zipfileset src="${lib.dir}/ludovic-lapack-3.0.4.jar">
+                <exclude name="**/*.so"/>
+                <exclude name="**/*.dll"/>
+                <exclude name="**/*.dylib"/>
+                <exclude name="**/*.jnilib"/>
+                <exclude name="**/InstanceBuilder.class"/>
+                <exclude name="**/JNI*.class"/>
+                <exclude name="**/Native*.class"/>
+                <exclude name="META-INF/*.SF"/>
+                <exclude name="META-INF/*.DSA"/>
+                <exclude name="META-INF/*.RSA"/>
+            </zipfileset>
+            <!-- f2j translations of reference LAPACK/BLAS only; the unreferenced
+                 ARPACK routines (own license) stay out of the artifact -->
+            <zipfileset src="${lib.dir}/f2j-arpack-0.1.jar">
+                <exclude name="org/netlib/arpack/**"/>
+            </zipfileset>
+
+            <!-- Custom manifest for Pure Java -->
+            <manifest>
+                <attribute name="Implementation-Title" value="DESeq2 Java Pure (No Native Dependencies)"/>
+                <attribute name="Implementation-Version" value="2.0.0"/>
+                <attribute name="Main-Class" value="org.deseq2.DiffAnalysis"/>
+                <attribute name="Build-Type" value="Pure Java"/>
+                <attribute name="Native-Dependencies" value="None"/>
+            </manifest>
+
+            <!-- Include LICENSE and NOTICE -->
+            <file file="LICENSE"/>
+            <file file="NOTICE"/>
+            <fileset dir="." includes="licenses/*.txt"/>
+
+        </jar>
+
+        <echo message=""/>
+        <echo message="========================================================"/>
+        <echo message="Pure Java JAR created: ${build.dir}/deseq2-pure-java.jar"/>
+        <length file="${build.dir}/deseq2-pure-java.jar" property="purejar.bytes"/>
+        <echo message="Size: ${purejar.bytes} bytes"/>
+        <echo message="========================================================"/>
+        <echo message=""/>
+        <echo message="This JAR contains ONLY Pure Java code."/>
+        <echo message="No native libraries required!"/>
+        <echo message=""/>
+        <echo message="To run in Pure Java mode:"/>
+        <echo message="  java -jar build/deseq2-pure-java.jar &lt;counts.csv&gt; &lt;sample.info&gt; &lt;comp.info&gt;"/>
+        <echo message="  Corpus CLI: java -cp build/deseq2-pure-java.jar org.deseq2.DESeqAnalysis &lt;counts.csv&gt; &lt;output-dir&gt;"/>
+        <echo message=""/>
+    </target>
+
+    <!-- A separate cwd and JAR-only production classpath prevent source-tree fallback. -->
+    <target name="test-jar-resource" depends="pure-java-fat-jar"
+            description="Load the packaged glibc table outside the source-tree cwd">
+        <mkdir dir="${build.dir}/resource-test/classes"/>
+        <mkdir dir="${build.dir}/resource-test/external-cwd"/>
+        <javac srcdir="verify/tests" includes="GlibcLogResourceProbe.java"
+               destdir="${build.dir}/resource-test/classes" release="${javac.release}"
+               encoding="UTF-8" includeantruntime="false">
+            <classpath>
+                <pathelement location="${build.dir}/deseq2-pure-java.jar"/>
+            </classpath>
+        </javac>
+        <java classname="GlibcLogResourceProbe" fork="true" failonerror="true"
+              dir="${build.dir}/resource-test/external-cwd">
+            <classpath>
+                <pathelement location="${build.dir}/resource-test/classes"/>
+                <pathelement location="${build.dir}/deseq2-pure-java.jar"/>
+            </classpath>
+        </java>
+    </target>
+
+    <!-- Create Pure Java distribution package -->
+    <target name="dist-pure-java" depends="pure-java-fat-jar" description="Create Pure Java distribution">
+        <mkdir dir="${build.dir}/dist-pure-java"/>
+
+        <!-- Copy Pure Java JAR -->
+        <copy todir="${build.dir}/dist-pure-java">
+            <fileset dir="${build.dir}" includes="deseq2-pure-java.jar"/>
+        </copy>
+
+        <!-- Create run script for Pure Java -->
+        <echo file="${build.dir}/dist-pure-java/run-pure-java.sh">#!/bin/bash
+# Run DESeq2 in Pure Java mode (no native libraries)
+# Usage: ./run-pure-java.sh &lt;counts.csv&gt; &lt;sample.info&gt; &lt;comp.info&gt; [auto|true|false] [refAtFirst]
+
+SCRIPT_DIR="$( cd "$( dirname "$${BASH_SOURCE[0]}" )" &amp;&amp; pwd )"
+
+# Production selects Java BLAS/LAPACK directly, without native discovery.
+java -Xmx4g -jar "$${SCRIPT_DIR}/deseq2-pure-java.jar" "$@"
+</echo>
+        <chmod file="${build.dir}/dist-pure-java/run-pure-java.sh" perm="755"/>
+
+        <!-- Create Windows batch file -->
+        <echo file="${build.dir}/dist-pure-java/run-pure-java.bat">@echo off
+REM Run DESeq2 in Pure Java mode (no native libraries)
+REM Usage: run-pure-java.bat &lt;counts.csv&gt; &lt;sample.info&gt; &lt;comp.info&gt;
+
+java -Xmx4g -jar "%~dp0deseq2-pure-java.jar" %*
+</echo>
+
+        <!-- Create README -->
+        <echo file="${build.dir}/dist-pure-java/README.txt">DESeq2 Pure Java Distribution v2.0.0
+=====================================
+
+This package contains a Pure Java implementation of DESeq2 with ZERO native dependencies.
+
+Contents:
+  - deseq2-pure-java.jar     Main executable JAR (Pure Java)
+  - run-pure-java.sh         Linux/macOS run script
+  - run-pure-java.bat        Windows run script
+  - README.txt               This file
+
+Requirements:
+  - Java 11 or later
+  - No native libraries required!
+
+Usage:
+  Linux/macOS:
+    ./run-pure-java.sh counts.csv sample.info comp.info true true
+
+  Windows:
+    run-pure-java.bat counts.csv sample.info comp.info true true
+
+  Or directly:
+    java -jar deseq2-pure-java.jar counts.csv sample.info comp.info true true
+    java -cp deseq2-pure-java.jar org.deseq2.gui.DESeqGUI
+
+  Run the CLI in a new output directory. The fourth argument selects comma
+  (true) or tab (false). The fifth puts the first group in comp.info in the
+  denominator (true) or numerator (false). Default: auto-detect, then false.
+  Each comparison produces two tab-delimited .xls files and one MA PDF.
+
+Performance:
+  - No general performance SLA is claimed for this artifact.
+  - Use bench/run_fair_benchmark.py with the exact JAR SHA and a passing
+    strict-corpus manifest; report the workload, JVM, CPU and measurement scope.
+
+Reproducible plots:
+  PDF timestamps use UTC. Pass -Ddeseq2.pdf.epoch=946684800 before -jar
+  to use the original-workflow reference clock instead of the current time.
+  R-compatible Creator and Producer strings identify the emulated device.
+
+Documentation:
+  See README.md, LICENSE and NOTICE in the source distribution.
+</echo>
+        <copy todir="${build.dir}/dist-pure-java">
+            <fileset dir="." includes="LICENSE,NOTICE,licenses/*.txt"/>
+        </copy>
+        <checksum file="${build.dir}/dist-pure-java/deseq2-pure-java.jar" algorithm="SHA-256"
+                  fileext=".sha256" format="MD5SUM"/>
+        <fixcrlf srcdir="${build.dir}/dist-pure-java" includes="*.sha256,*.sh" eol="lf"/>
+        <fixcrlf srcdir="${build.dir}/dist-pure-java" includes="*.bat" eol="crlf"/>
+        <echo message="Pure Java distribution created: ${build.dir}/dist-pure-java"/>
+    </target>
+
+    <!-- Compare all JAR sizes -->
+    <target name="compare-sizes" description="Compare sizes of all JAR variants">
+        <echo message=""/>
+        <echo message="========================================================"/>
+        <echo message="  DESeq2 Java - Size Comparison"/>
+        <echo message="========================================================"/>
+        <echo message=""/>
+
+        <echo message="1. Source Code:"/>
+        <exec executable="bash">
+            <arg value="-c"/>
+            <arg value="find src/main/java -name '*.java' -exec wc -c {} + | tail -1 | awk '{printf &quot;   %.2f MB (%d files)\n&quot;, $1/1024/1024, NF-1}'"/>
+        </exec>
+        <echo message=""/>
+
+        <echo message="2. Compiled Classes:"/>
+        <exec executable="bash">
+            <arg value="-c"/>
+            <arg value="du -sh ${classes.dir} 2>/dev/null || echo '   Not compiled'"/>
+        </exec>
+        <echo message=""/>
+
+        <echo message="3. Pure Java Dependencies:"/>
+        <exec executable="bash">
+            <arg value="-c"/>
+            <arg value="du -ch lib/commons-math3-*.jar lib/netlib-java-*.jar lib/ejml-*.jar lib/ludovic-*.jar lib/f2j-*.jar 2>/dev/null | tail -1 | awk '{print &quot;   &quot; $1}'"/>
+        </exec>
+        <echo message=""/>
+
+        <echo message="4. Pure Java JAR:"/>
+        <exec executable="bash">
+            <arg value="-c"/>
+            <arg value="ls -lh ${build.dir}/deseq2-pure-java.jar 2>/dev/null | awk '{print &quot;   &quot; $5}' || echo '   Not built (run: ant -f build-pure-java.xml pure-java-fat-jar)'"/>
+        </exec>
+        <echo message=""/>
+
+        <echo message="5. Full Fat JAR:"/>
+        <exec executable="bash">
+            <arg value="-c"/>
+            <arg value="ls -lh ${build.dir}/deseq2-fat.jar 2>/dev/null | awk '{print &quot;   &quot; $5}' || echo '   Not built (run: ant fat-jar)'"/>
+        </exec>
+        <echo message=""/>
+
+        <echo message="6. Native Libraries:"/>
+        <exec executable="bash">
+            <arg value="-c"/>
+            <arg value="du -sh lib/native 2>/dev/null | awk '{print &quot;   &quot; $1 &quot; (5 platforms)&quot;}' || echo '   Not present'"/>
+        </exec>
+        <echo message=""/>
+
+        <echo message="========================================================"/>
+        <echo message="Total Deployment Sizes:"/>
+        <echo message=""/>
+        <echo message="  Pure Java:  ~6 MB   (JAR only, no native libs)"/>
+        <echo message="  BLAS All:   ~157 MB (JAR + all 5 platform natives)"/>
+        <echo message="  BLAS Min:   ~8 MB   (JAR + single platform native)"/>
+        <echo message=""/>
+        <echo message="========================================================"/>
+    </target>
+</project>
