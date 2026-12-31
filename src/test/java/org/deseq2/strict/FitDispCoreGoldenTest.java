@@ -303,6 +303,18 @@ public class FitDispCoreGoldenTest {
             0x3FF4AA41E4127F22L, 0x3FD8D84917D4B4A7L, 0x3FEC77811B6F67FFL, 0xBFF71C3724B675E1L, 0xBFF45CD94E032853L, 0xBFDC98E17D3CD2FCL,
             0xBFDFC308B4322F39L, 0x3FE5504212497702L, 0x3FCC52E7D51EAB2BL, 0xBFD03F0626A5660EL, 0xBFE286583E88E820L, 0x3FE2E5D6449CB740L
         };
+    /** design 26: 18 samples x 3 coefficients, column-major */
+    static final long[] X26 = new long[] {
+            0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L,
+            0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L,
+            0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L,
+            0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L,
+            0x0000000000000000L, 0x0000000000000000L, 0x0000000000000000L, 0x0000000000000000L, 0x0000000000000000L, 0x0000000000000000L,
+            0x0000000000000000L, 0x0000000000000000L, 0x0000000000000000L, 0x0000000000000000L, 0x0000000000000000L, 0x0000000000000000L,
+            0x0000000000000000L, 0x0000000000000000L, 0x0000000000000000L, 0x0000000000000000L, 0x0000000000000000L, 0x0000000000000000L,
+            0x0000000000000000L, 0x0000000000000000L, 0x0000000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L,
+            0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L, 0x3FF0000000000000L
+        };
 
     /** design 0, usePrior=0 useCR=1 sq=1.0, gene 0 (iter 0, accepts 0) */
     @Test
@@ -682,15 +694,15 @@ public class FitDispCoreGoldenTest {
             0x40590E0957F64000L, 0x4067A53B9BD50000L, 0x405DF961E0BBA000L, 0x406D54771CB3E000L
         });
         FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X0, 12, 1),
-                StrictHex.D(0xBFD78A6921F9831AL), StrictHex.D(0xBFD78A6921F9831AL), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0x3FD173C5EBE170ACL), StrictHex.D(0x3FD173C5EBE170ACL), StrictHex.D(0x3FD0000000000000L),
                 StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
                 true, true);
-        StrictHex.assertBits("initial_lp", 0xC054B9EB6A6D7A4AL, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0x4050339A80CE6DB4L, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0xC036E394D053BEEAL, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0xBF723964BCE5A800L, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0x400094E21D582CDFL, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3EAC0F596A000000L, r.lastChange);
+        StrictHex.assertBits("initial_lp", 0xC048EDD7200EA972L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0x404414ABD4357B87L, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC0312A93E0E502AEL, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0x3F72F90E4EFD5800L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0x40026EEF866AE0A6L, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3EB0566169000000L, r.lastChange);
         org.junit.Assert.assertEquals("iter", 9, r.iter);
         org.junit.Assert.assertEquals("iter_accept", 8, r.iterAccept);
     }
@@ -705,15 +717,15 @@ public class FitDispCoreGoldenTest {
             0x4004E498FE00314DL, 0x4057317EB156EDF5L, 0x40EFD445627CCB84L, 0x409978719CD68B4AL
         });
         FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X0, 12, 1),
-                StrictHex.D(0xC01B896BBBFB3852L), StrictHex.D(0xC01B896BBBFB3852L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC01B4DB949835969L), StrictHex.D(0xC01B4DB949835969L), StrictHex.D(0x3FD0000000000000L),
                 StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
                 true, true);
-        StrictHex.assertBits("initial_lp", 0xC0C5643BEAC9C6AAL, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0x40BBB5F97F38BC24L, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0xC090036B696E1854L, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0xC04B417B4324B302L, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0x4015DCDDE5AA75D6L, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3FC5A3AEAF1DE000L, r.lastChange);
+        StrictHex.assertBits("initial_lp", 0xC0C49922765197DAL, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0x40BABA91493930CBL, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC08FBE7F7A297280L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xC04AE3FCF0AEB714L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0x401567F05B9337C8L, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3FC5C31F7B280000L, r.lastChange);
         org.junit.Assert.assertEquals("iter", 100, r.iter);
         org.junit.Assert.assertEquals("iter_accept", 100, r.iterAccept);
     }
@@ -1050,15 +1062,15 @@ public class FitDispCoreGoldenTest {
             0x406918D383C68000L, 0x40529E10CCC30000L, 0x4058F700136E8000L, 0x404A1434200EC000L
         });
         FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X3, 12, 4),
-                StrictHex.D(0x3FF5244AF8DF5213L), StrictHex.D(0x3FF5244AF8DF5213L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0x3FF73AAC95C2BB06L), StrictHex.D(0x3FF73AAC95C2BB06L), StrictHex.D(0x3FD0000000000000L),
                 StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
                 true, true);
-        StrictHex.assertBits("initial_lp", 0x4084A1ABFD90939EL, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0x4006C1C130741291L, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0x4084A4EA2C6F746BL, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0xBF5A14006BED9C00L, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0x3FF9CB4E3FBFB24CL, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3E826F1500000000L, r.lastChange);
+        StrictHex.assertBits("initial_lp", 0x4084A438073A7187L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0x40006288553769B4L, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0x4084A5F9B3B35523L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xBF4CDDD12B866000L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0x3FFAB5C3DAE2FC12L, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3E671AC400000000L, r.lastChange);
         org.junit.Assert.assertEquals("iter", 10, r.iter);
         org.junit.Assert.assertEquals("iter_accept", 7, r.iterAccept);
     }
@@ -1073,15 +1085,15 @@ public class FitDispCoreGoldenTest {
             0x40896B56936DDDC7L, 0x40C00EE1D6B57EB2L, 0x40EAD6248A4C0671L, 0x404B7E40F3014492L
         });
         FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X3, 12, 4),
-                StrictHex.D(0xC018EEF543C1280FL), StrictHex.D(0xC018EEF543C1280FL), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC01A3E1614A249ECL), StrictHex.D(0xC01A3E1614A249ECL), StrictHex.D(0x3FD0000000000000L),
                 StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
                 true, true);
-        StrictHex.assertBits("initial_lp", 0xC0F3788B8BEB21FAL, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0x40A12A0D7A635E68L, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0xC0F2A8D8700FA7B7L, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0xC02A744D4DB5A469L, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0x3FE86A1BBC0F7530L, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3F9FC6C4C1400000L, r.lastChange);
+        StrictHex.assertBits("initial_lp", 0xC0F3A96EB434482BL, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0x40A436523F7A5311L, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC0F2A9DCF70F53F6L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xC034A1888BA2550FL, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0x3FF27501504683BDL, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3FB0B859E5B00000L, r.lastChange);
         org.junit.Assert.assertEquals("iter", 100, r.iter);
         org.junit.Assert.assertEquals("iter_accept", 100, r.iterAccept);
     }
@@ -1454,7 +1466,7 @@ public class FitDispCoreGoldenTest {
         org.junit.Assert.assertEquals("iter_accept", 1, r.iterAccept);
     }
 
-    /** design 7, usePrior=1 useCR=1 sq=0.25, gene 0 (iter 8, accepts 5) */
+    /** design 7, usePrior=1 useCR=1 sq=0.25, gene 0 (iter 11, accepts 8) */
     @Test
     public void d7_r79_prior1_cr1_maxit100_gene0() {
         int[] y = {73, 257, 177, 19, 133, 41, 160, 73, 138, 263, 39, 227};
@@ -1464,17 +1476,17 @@ public class FitDispCoreGoldenTest {
             0x4060DA38A839E000L, 0x406AC2636C455000L, 0x403E8C5E1DF20000L, 0x405FCD2E54414000L
         });
         FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X7, 12, 8),
-                StrictHex.D(0xC010BA9D4446E335L), StrictHex.D(0xC010BA9D4446E335L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC01699F179F2D8F6L), StrictHex.D(0xC01699F179F2D8F6L), StrictHex.D(0x3FD0000000000000L),
                 StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
                 true, true);
-        StrictHex.assertBits("initial_lp", 0xC096EDA9446246CCL, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0x402111F4FF9B5939L, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0xC096DC3FB1FB92B5L, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0x3F6F9636CEED0800L, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0xC0094FDE385B4C91L, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3EA7305880000000L, r.lastChange);
-        org.junit.Assert.assertEquals("iter", 8, r.iter);
-        org.junit.Assert.assertEquals("iter_accept", 5, r.iterAccept);
+        StrictHex.assertBits("initial_lp", 0xC09728E29883A853L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0x4023E2DC4C54BB25L, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC096FD2C25157772L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xBF4158CDA4262000L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xC00EE1F438B0E4CAL, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3E51BC3000000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 11, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 8, r.iterAccept);
     }
 
     /** design 7, usePrior=1 useCR=1 sq=0.25, gene 5 (iter 100, accepts 100) */
@@ -1487,15 +1499,15 @@ public class FitDispCoreGoldenTest {
             0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L
         });
         FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X7, 12, 8),
-                StrictHex.D(0xC01FA001B2CFA041L), StrictHex.D(0xC01FA001B2CFA041L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC020EC2ED24F08CAL), StrictHex.D(0xC020EC2ED24F08CAL), StrictHex.D(0x3FD0000000000000L),
                 StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
                 true, true);
-        StrictHex.assertBits("initial_lp", 0xC0CBAE4233B7316EL, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0x40B65206061C5514L, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0xC0A8385F08FF0E73L, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0xC047849B38051004L, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0x401233764BA791DFL, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3FC537563D88C000L, r.lastChange);
+        StrictHex.assertBits("initial_lp", 0xC0D11034BAFA3E1AL, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0x40B7B939BEFBD53AL, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC0A86D970D67D5C6L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xC0488C8FCDAD2CAFL, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0x401210DA5C4ED7BBL, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3FC66C81F0ADC000L, r.lastChange);
         org.junit.Assert.assertEquals("iter", 100, r.iter);
         org.junit.Assert.assertEquals("iter_accept", 100, r.iterAccept);
     }
@@ -1916,7 +1928,7 @@ public class FitDispCoreGoldenTest {
         org.junit.Assert.assertEquals("iter_accept", 1, r.iterAccept);
     }
 
-    /** design 8, usePrior=1 useCR=1 sq=0.25, gene 0 (iter 10, accepts 7) */
+    /** design 8, usePrior=1 useCR=1 sq=0.25, gene 0 (iter 9, accepts 6) */
     @Test
     public void d8_r89_prior1_cr1_maxit100_gene0() {
         int[] y = {169, 58, 296, 260, 25, 67, 108, 107, 209, 114, 21, 312, 247, 150, 192, 364, 166, 169, 241, 274, 144, 364, 35, 82};
@@ -1929,17 +1941,17 @@ public class FitDispCoreGoldenTest {
             0x4063D874DF35A000L, 0x4072791E7A145000L, 0x403EA01F06CE8000L, 0x4053AB6DC6276000L
         });
         FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X8, 24, 8),
-                StrictHex.D(0xC008B8BAC8113DF1L), StrictHex.D(0xC008B8BAC8113DF1L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC005A2347D2651A1L), StrictHex.D(0xC005A2347D2651A1L), StrictHex.D(0x3FD0000000000000L),
                 StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
                 true, true);
-        StrictHex.assertBits("initial_lp", 0xC0AF4AC3F7358925L, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0xC010AAFCB02F39E1L, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0xC0AF485E09763FF1L, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0x3F5AD3B54076F800L, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0xC00D3EE5F3D77EFAL, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3E86BFE000000000L, r.lastChange);
-        org.junit.Assert.assertEquals("iter", 10, r.iter);
-        org.junit.Assert.assertEquals("iter_accept", 7, r.iterAccept);
+        StrictHex.assertBits("initial_lp", 0xC0AF4E65E919073CL, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0xC014D6D328C600BEL, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC0AF4A6600BF4E68L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0x3F6DCC0742666C00L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xC00BA011B0EF0379L, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3EABDA1F00000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 9, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 6, r.iterAccept);
     }
 
     /** design 8, usePrior=1 useCR=1 sq=0.25, gene 2 (iter 100, accepts 100) */
@@ -1955,15 +1967,15 @@ public class FitDispCoreGoldenTest {
             0x4030B969EBB1781FL, 0x4072433E6D75FA1EL, 0x4039C9BA86439774L, 0x4084385165837B0BL
         });
         FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X8, 24, 8),
-                StrictHex.D(0xC020CA50D5B49418L), StrictHex.D(0xC020CA50D5B49418L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC02332231AEA9543L), StrictHex.D(0xC02332231AEA9543L), StrictHex.D(0x3FD0000000000000L),
                 StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
                 true, true);
-        StrictHex.assertBits("initial_lp", 0xC101539B16FCAF2DL, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0x40A53715817D5A9FL, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0xC100D4D7926C67D0L, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0xC029EA66E50772BAL, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0xBFF5682F74362149L, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3F9C006EC2800000L, r.lastChange);
+        StrictHex.assertBits("initial_lp", 0xC101E94BCD73C29DL, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0x40B49F670E171B9CL, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC100D94EB72E63BCL, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xC04B5C1722C55C3FL, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0x3FF56B2B568F88D4L, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3FD1047755880000L, r.lastChange);
         org.junit.Assert.assertEquals("iter", 100, r.iter);
         org.junit.Assert.assertEquals("iter_accept", 100, r.iterAccept);
     }
@@ -2304,7 +2316,7 @@ public class FitDispCoreGoldenTest {
         org.junit.Assert.assertEquals("iter_accept", 1, r.iterAccept);
     }
 
-    /** design 10, usePrior=1 useCR=1 sq=0.25, gene 0 (iter 10, accepts 9) */
+    /** design 10, usePrior=1 useCR=1 sq=0.25, gene 0 (iter 9, accepts 8) */
     @Test
     public void d10_r109_prior1_cr1_maxit100_gene0() {
         int[] y = {0, 0, 1};
@@ -2312,17 +2324,17 @@ public class FitDispCoreGoldenTest {
             0x406D84DEC743E000L, 0x4045C2B630EB4000L, 0x407284B0FD65B000L
         });
         FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X10, 3, 2),
-                StrictHex.D(0xC011E3090C7BF5B7L), StrictHex.D(0xC011E3090C7BF5B7L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC012EF7EEB6E3ECFL), StrictHex.D(0xC012EF7EEB6E3ECFL), StrictHex.D(0x3FD0000000000000L),
                 StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
                 true, true);
-        StrictHex.assertBits("initial_lp", 0xC071D00E9729E3ACL, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0x405DA67A5C6C148EL, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0xC04DDE346F2C6A59L, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0xBF403E9938C38000L, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0xBFDA39DB66445C41L, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3E409D0700000000L, r.lastChange);
-        org.junit.Assert.assertEquals("iter", 10, r.iter);
-        org.junit.Assert.assertEquals("iter_accept", 9, r.iterAccept);
+        StrictHex.assertBits("initial_lp", 0xC073C56984C0CCA1L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0x405DFFEA8BB55AB0L, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC050065260C868ECL, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xBF734694FC9F7000L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xBFDE641D257E244EL, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3EA6B25538000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 9, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 8, r.iterAccept);
     }
 
     /** design 10, usePrior=1 useCR=1 sq=0.25, gene 62 (iter 100, accepts 100) */
@@ -2333,15 +2345,15 @@ public class FitDispCoreGoldenTest {
             0x40B2AF4BDFE97F4AL, 0x40E3B3DA3555ED59L, 0x40F0A92B1616F14AL
         });
         FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X10, 3, 2),
-                StrictHex.D(0xC01EF063586B0908L), StrictHex.D(0xC01EF063586B0908L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC01F567AD53504E1L), StrictHex.D(0xC01F567AD53504E1L), StrictHex.D(0x3FD0000000000000L),
                 StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
                 true, true);
-        StrictHex.assertBits("initial_lp", 0xC0D10B30B6446222L, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0x40C5AB5599C92ACCL, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0xC092A17F7C6846D0L, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0xC04DAB9D624D1344L, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0x401B71E0C9889424L, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3FC13851F7A22000L, r.lastChange);
+        StrictHex.assertBits("initial_lp", 0xC0D227310D81C950L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0x40C6D86D6691DD3FL, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC092D49484BF8B91L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xC04E1A6207D5A214L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0x401BE83376338992L, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3FC0E85CAABCE000L, r.lastChange);
         org.junit.Assert.assertEquals("iter", 100, r.iter);
         org.junit.Assert.assertEquals("iter_accept", 100, r.iterAccept);
     }
@@ -2682,7 +2694,7 @@ public class FitDispCoreGoldenTest {
         org.junit.Assert.assertEquals("iter_accept", 1, r.iterAccept);
     }
 
-    /** design 13, usePrior=1 useCR=1 sq=0.25, gene 0 (iter 9, accepts 7) */
+    /** design 13, usePrior=1 useCR=1 sq=0.25, gene 0 (iter 11, accepts 9) */
     @Test
     public void d13_r139_prior1_cr1_maxit100_gene0() {
         int[] y = {53, 0};
@@ -2690,38 +2702,17 @@ public class FitDispCoreGoldenTest {
             0x406AFF7171E78000L, 0x4034AFBC617C0000L
         });
         FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X13, 2, 2),
-                StrictHex.D(0x3FECAD228FA34B7AL), StrictHex.D(0x3FECAD228FA34B7AL), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0x3FA11B38EDE80660L), StrictHex.D(0x3FA11B38EDE80660L), StrictHex.D(0x3FD0000000000000L),
                 StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
                 true, true);
-        StrictHex.assertBits("initial_lp", 0xC060617B6B58AAE8L, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0x3FFCF965B4F4E42BL, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0xC06057330078686BL, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0xBF182965008C0000L, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0x3FF40EBCEBCB48B5L, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3E0D244000000000L, r.lastChange);
-        org.junit.Assert.assertEquals("iter", 9, r.iter);
-        org.junit.Assert.assertEquals("iter_accept", 7, r.iterAccept);
-    }
-
-    /** design 13, usePrior=1 useCR=1 sq=0.25, gene 97 (iter 100, accepts 100) */
-    @Test
-    public void d13_r139_prior1_cr1_maxit100_gene97() {
-        int[] y = {0, 2962};
-        double[] mu = StrictHex.D(new long[] {
-            0x405E23D11FEFC000L, 0x405E23D11FEFC000L
-        });
-        FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X13, 2, 2),
-                StrictHex.D(0xC01BDB7B060A968FL), StrictHex.D(0xC01BDB7B060A968FL), StrictHex.D(0x3FD0000000000000L),
-                StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
-                true, true);
-        StrictHex.assertBits("initial_lp", 0x409CEAE04F2B48DBL, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0x4093A8E8FF12AD69L, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0x40B8FAD6257EC8C5L, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0xBFB0C7E07C555500L, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0xBFBEBAD320A66CB5L, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3EB78F9D00000000L, r.lastChange);
-        org.junit.Assert.assertEquals("iter", 100, r.iter);
-        org.junit.Assert.assertEquals("iter_accept", 100, r.iterAccept);
+        StrictHex.assertBits("initial_lp", 0xC060A3FF7F04B243L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0x4008D9F813CFABA7L, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC06088EB2F7D63ADL, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0x3F57581B3A302000L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0x3FE2C0538189BEDAL, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3E84351A40000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 11, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 9, r.iterAccept);
     }
 
     /** design 14, usePrior=0 useCR=1 sq=1.0, gene 0 (iter 0, accepts 0) */
@@ -3039,7 +3030,7 @@ public class FitDispCoreGoldenTest {
         org.junit.Assert.assertEquals("iter_accept", 1, r.iterAccept);
     }
 
-    /** design 14, usePrior=1 useCR=1 sq=0.25, gene 0 (iter 7, accepts 5) */
+    /** design 14, usePrior=1 useCR=1 sq=0.25, gene 0 (iter 9, accepts 7) */
     @Test
     public void d14_r149_prior1_cr1_maxit100_gene0() {
         int[] y = {0};
@@ -3047,17 +3038,17 @@ public class FitDispCoreGoldenTest {
             0x4066BB25DFB5A000L
         });
         FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X14, 1, 1),
-                StrictHex.D(0x400687A4BA8C82F2L), StrictHex.D(0x400687A4BA8C82F2L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0x400237981119B2FEL), StrictHex.D(0x400237981119B2FEL), StrictHex.D(0x3FD0000000000000L),
                 StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
                 true, true);
-        StrictHex.assertBits("initial_lp", 0x3FEDB5E16FF8B04CL, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0x3FED6F6EBF014DB1L, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0x3FF06A3F48861FA2L, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0x3F5D3F2C8624DC00L, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0x40083B36762F96BBL, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3E90A793D5000000L, r.lastChange);
-        org.junit.Assert.assertEquals("iter", 7, r.iter);
-        org.junit.Assert.assertEquals("iter_accept", 5, r.iterAccept);
+        StrictHex.assertBits("initial_lp", 0x3FD7C683495D6456L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0x3FF2A20C9CE0942DL, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0x3FE0AF0636DDA623L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xBF374C9FB670F000L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0x400448D65AB72768L, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3E4E760F9C000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 9, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 7, r.iterAccept);
     }
 
     /** design 15, usePrior=0 useCR=1 sq=1.0, gene 0 (iter 0, accepts 0) */
@@ -3438,15 +3429,15 @@ public class FitDispCoreGoldenTest {
             0x4072845134209000L, 0x40693AF41BCB6000L
         });
         FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X15, 10, 2),
-                StrictHex.D(0xC0210E4F9B1EECF5L), StrictHex.D(0xC0210E4F9B1EECF5L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC01ED9517564E080L), StrictHex.D(0xC01ED9517564E080L), StrictHex.D(0x3FD0000000000000L),
                 StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
                 true, true);
-        StrictHex.assertBits("initial_lp", 0xC0A12AAE9111952DL, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0x3FA68607D436D983L, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0xC0A12AAE711E0338L, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0xBF4A11B84FB9EFC0L, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0xC02108AB5AC650ECL, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3E73356800000000L, r.lastChange);
+        StrictHex.assertBits("initial_lp", 0xC0A12A972DCD22CEL, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0x3FB0CD918D625CF9L, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC0A12A96E705A9FAL, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xBF558ACF6CEBABC0L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xC01EC894693C45A0L, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3E89F50000000000L, r.lastChange);
         org.junit.Assert.assertEquals("iter", 6, r.iter);
         org.junit.Assert.assertEquals("iter_accept", 4, r.iterAccept);
     }
@@ -3461,15 +3452,15 @@ public class FitDispCoreGoldenTest {
             0x407C69A55F686000L, 0x407C69A55F686000L
         });
         FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X15, 10, 2),
-                StrictHex.D(0xC01130EDCD927D91L), StrictHex.D(0xC01130EDCD927D91L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC011E818FACE4BEDL), StrictHex.D(0xC011E818FACE4BEDL), StrictHex.D(0x3FD0000000000000L),
                 StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
                 true, true);
-        StrictHex.assertBits("initial_lp", 0x40EABEEF1691C658L, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0x40A965DFB45212FFL, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0x40EC9D991E6522FBL, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0xC040313DDBD4EE07L, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0x4010476684D013BAL, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3FBC3DDF8AB80000L, r.lastChange);
+        StrictHex.assertBits("initial_lp", 0x40EA7139E41D091BL, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0x40ACF72FC9393F35L, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0x40EC9AF3B450EC42L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xC041C7075896A3A7L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0x40120A13A94785B3L, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3FBE37640C600000L, r.lastChange);
         org.junit.Assert.assertEquals("iter", 100, r.iter);
         org.junit.Assert.assertEquals("iter_accept", 100, r.iterAccept);
     }
@@ -4239,7 +4230,7 @@ public class FitDispCoreGoldenTest {
         org.junit.Assert.assertEquals("iter_accept", 1, r.iterAccept);
     }
 
-    /** design 20, usePrior=1 useCR=1 sq=0.25, gene 0 (iter 15, accepts 10) */
+    /** design 20, usePrior=1 useCR=1 sq=0.25, gene 0 (iter 11, accepts 6) */
     @Test
     public void d20_r209_prior1_cr1_maxit100_gene0() {
         int[] y = {73, 92, 20, 153, 147, 107, 235, 152, 28, 15, 7, 111, 441, 31, 150, 527, 168, 36, 53, 8, 41, 650, 69, 77, 79, 62, 105, 13, 229, 13, 35, 52, 485, 103, 54, 59, 18, 107, 17, 421, 213, 207, 502, 64, 228, 170, 8, 337, 23, 404, 18, 262, 320, 24, 29, 613, 96, 25, 2, 625, 307, 112, 546, 26, 764, 162, 40, 67, 39, 4, 16, 67, 76, 152, 359, 57, 17, 11, 57, 70, 126, 103, 390, 211, 12, 345, 212, 12, 926, 157, 273, 92, 470, 32, 36, 51, 74, 248, 53, 50};
@@ -4271,17 +4262,17 @@ public class FitDispCoreGoldenTest {
             0x405AD874C1F00000L, 0x4064DF3081168000L, 0x4056BC0CA3F80000L, 0x404BF9FB0A884000L
         });
         FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X20, 100, 12),
-                StrictHex.D(0x400274D6068E8454L), StrictHex.D(0x400274D6068E8454L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0x4007AE8A87689921L), StrictHex.D(0x4007AE8A87689921L), StrictHex.D(0x3FD0000000000000L),
                 StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
                 true, true);
-        StrictHex.assertBits("initial_lp", 0xC0C26B84C85C1414L, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0xC05195C35940DA21L, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0xC0C23E2EA52FC20DL, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0xBF7428212D400000L, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0x3FB8CBF447A9801DL, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3E8E201000000000L, r.lastChange);
-        org.junit.Assert.assertEquals("iter", 15, r.iter);
-        org.junit.Assert.assertEquals("iter_accept", 10, r.iterAccept);
+        StrictHex.assertBits("initial_lp", 0xC0C283EE622B9601L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0xC053AA91B9F0F1C0L, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC0C24176C081ED1BL, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xBF76E51CDC2B8000L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0x3FC2C2D107144CD0L, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3E90133000000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 11, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 6, r.iterAccept);
     }
 
     /** design 20, usePrior=1 useCR=1 sq=0.25, gene 4 (iter 100, accepts 100) */
@@ -4316,17 +4307,342 @@ public class FitDispCoreGoldenTest {
             0x402958AE0AB50C62L, 0x406540B79A353AD2L, 0x407186E2D8013ADAL, 0x40247B4B28E1CBEAL
         });
         FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X20, 100, 12),
-                StrictHex.D(0xC011843B98D4C4D2L), StrictHex.D(0xC011843B98D4C4D2L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC0100113310F5D57L), StrictHex.D(0xC0100113310F5D57L), StrictHex.D(0x3FD0000000000000L),
                 StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
                 true, true);
-        StrictHex.assertBits("initial_lp", 0x40AE2172E6F77C20L, r.initialLp);
-        StrictHex.assertBits("initial_dlp", 0x40A7BC760261BC1FL, r.initialDlp);
-        StrictHex.assertBits("last_lp", 0x40C332D7B91809B3L, r.lastLp);
-        StrictHex.assertBits("last_dlp", 0xC025CAEE94C47E7CL, r.lastDlp);
-        StrictHex.assertBits("log_alpha", 0x4003A9EC54BFCBF8L, r.logAlpha);
-        StrictHex.assertBits("last_change", 0x3F8BAD88FCF00000L, r.lastChange);
+        StrictHex.assertBits("initial_lp", 0x40B34CD8608C0F5BL, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0x40A5095849BC2512L, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0x40C33825E8FC7142L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xC01AB02E182BF8CCL, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0x40031C1625268E4BL, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3F76D34509400000L, r.lastChange);
         org.junit.Assert.assertEquals("iter", 100, r.iter);
         org.junit.Assert.assertEquals("iter_accept", 100, r.iterAccept);
+    }
+
+    /** design 26, usePrior=0 useCR=1 sq=1.0, gene 0 (iter 0, accepts 0) */
+    @Test
+    public void d26_r260_prior0_cr1_maxit0_gene0() {
+        int[] y = {190916, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5};
+        double[] mu = StrictHex.D(new long[] {
+            0x41074E21EAB367A1L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L
+        });
+        FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X26, 18, 3),
+                StrictHex.D(0xBFF62E42FEFA39EFL), StrictHex.D(0xBFF0000000000000L), StrictHex.D(0x3FF0000000000000L),
+                StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 0,
+                false, true);
+        StrictHex.assertBits("initial_lp", 0xC10C4B12BE73E7C4L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0xC012C8D9E1AC733EL, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC10C4B12BE73E7C4L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xC012C8D9E1AC733EL, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xBFF62E42FEFA39EFL, r.logAlpha);
+        StrictHex.assertBits("last_change", 0xBFF0000000000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 0, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 0, r.iterAccept);
+    }
+
+    /** design 26, usePrior=0 useCR=1 sq=1.0, gene 1 (iter 0, accepts 0) */
+    @Test
+    public void d26_r260_prior0_cr1_maxit0_gene1() {
+        int[] y = {368306, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5};
+        double[] mu = StrictHex.D(new long[] {
+            0x41167AC95495182AL, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L
+        });
+        FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X26, 18, 3),
+                StrictHex.D(0xBFF62E42FEFA39EFL), StrictHex.D(0xBFF0000000000000L), StrictHex.D(0x3FF0000000000000L),
+                StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 0,
+                false, true);
+        StrictHex.assertBits("initial_lp", 0xC118F9430EE141C3L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0xC012C8DAD7F4071EL, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC118F9430EE141C3L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xC012C8DAD7F4071EL, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xBFF62E42FEFA39EFL, r.logAlpha);
+        StrictHex.assertBits("last_change", 0xBFF0000000000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 0, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 0, r.iterAccept);
+    }
+
+    /** design 26, usePrior=1 useCR=1 sq=0.25, gene 0 (iter 0, accepts 0) */
+    @Test
+    public void d26_r261_prior1_cr1_maxit0_gene0() {
+        int[] y = {190916, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5};
+        double[] mu = StrictHex.D(new long[] {
+            0x41074E21EAB367A1L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L
+        });
+        FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X26, 18, 3),
+                StrictHex.D(0xBFF62E42FEFA39EFL), StrictHex.D(0xBFF0000000000000L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 0,
+                true, true);
+        StrictHex.assertBits("initial_lp", 0xC10C4B1521ABE952L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0xC009352DC564729EL, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC10C4B1521ABE952L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xC009352DC564729EL, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xBFF62E42FEFA39EFL, r.logAlpha);
+        StrictHex.assertBits("last_change", 0xBFF0000000000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 0, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 0, r.iterAccept);
+    }
+
+    /** design 26, usePrior=1 useCR=1 sq=0.25, gene 1 (iter 0, accepts 0) */
+    @Test
+    public void d26_r261_prior1_cr1_maxit0_gene1() {
+        int[] y = {368306, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5};
+        double[] mu = StrictHex.D(new long[] {
+            0x41167AC95495182AL, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L
+        });
+        FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X26, 18, 3),
+                StrictHex.D(0xBFF62E42FEFA39EFL), StrictHex.D(0xBFF0000000000000L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 0,
+                true, true);
+        StrictHex.assertBits("initial_lp", 0xC118F944407D428AL, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0xC009352FB1F39A5EL, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC118F944407D428AL, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xC009352FB1F39A5EL, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xBFF62E42FEFA39EFL, r.logAlpha);
+        StrictHex.assertBits("last_change", 0xBFF0000000000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 0, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 0, r.iterAccept);
+    }
+
+    /** design 26, usePrior=1 useCR=0 sq=0.25, gene 0 (iter 0, accepts 0) */
+    @Test
+    public void d26_r263_prior1_cr0_maxit0_gene0() {
+        int[] y = {190916, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5};
+        double[] mu = StrictHex.D(new long[] {
+            0x41074E21EAB367A1L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L
+        });
+        FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X26, 18, 3),
+                StrictHex.D(0xBFF62E42FEFA39EFL), StrictHex.D(0xBFF0000000000000L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 0,
+                true, false);
+        StrictHex.assertBits("initial_lp", 0xC10C4AF4BCE0E382L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0xC011DD6FC477EF8AL, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC10C4AF4BCE0E382L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xC011DD6FC477EF8AL, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xBFF62E42FEFA39EFL, r.logAlpha);
+        StrictHex.assertBits("last_change", 0xBFF0000000000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 0, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 0, r.iterAccept);
+    }
+
+    /** design 26, usePrior=1 useCR=0 sq=0.25, gene 1 (iter 0, accepts 0) */
+    @Test
+    public void d26_r263_prior1_cr0_maxit0_gene1() {
+        int[] y = {368306, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5};
+        double[] mu = StrictHex.D(new long[] {
+            0x41167AC95495182AL, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L
+        });
+        FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X26, 18, 3),
+                StrictHex.D(0xBFF62E42FEFA39EFL), StrictHex.D(0xBFF0000000000000L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 0,
+                true, false);
+        StrictHex.assertBits("initial_lp", 0xC118F9340E176F0FL, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0xC011DD71170F1B7AL, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC118F9340E176F0FL, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xC011DD71170F1B7AL, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xBFF62E42FEFA39EFL, r.logAlpha);
+        StrictHex.assertBits("last_change", 0xBFF0000000000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 0, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 0, r.iterAccept);
+    }
+
+    /** design 26, usePrior=0 useCR=1 sq=1.0, gene 6 (iter 3, accepts 2) */
+    @Test
+    public void d26_r264_prior0_cr1_maxit100_gene6() {
+        int[] y = {0, 7, 174, 11459, 2, 3, 205, 10332, 0, 7, 229, 11149, 0, 4, 185, 10727, 0, 9};
+        double[] mu = StrictHex.D(new long[] {
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L
+        });
+        FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X26, 18, 3),
+                StrictHex.D(0xC0111DF646040000L), StrictHex.D(0xBFF0000000000000L), StrictHex.D(0x3FF0000000000000L),
+                StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
+                false, true);
+        StrictHex.assertBits("initial_lp", 0xC0E3D92F7BCAA9EFL, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0x3F7668327976FAC4L, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC0E3D92F7BBBBE71L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xBF325E13B0056BC1L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xC0111B51A8468793L, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3E53AA0000000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 3, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 2, r.iterAccept);
+    }
+
+    /** design 26, usePrior=0 useCR=1 sq=1.0, gene 0 (iter 100, accepts 100) */
+    @Test
+    public void d26_r264_prior0_cr1_maxit100_gene0() {
+        int[] y = {190916, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5};
+        double[] mu = StrictHex.D(new long[] {
+            0x41074E21EAB367A1L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L
+        });
+        FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X26, 18, 3),
+                StrictHex.D(0xBFF62E42FEFA39EFL), StrictHex.D(0xBFF0000000000000L), StrictHex.D(0x3FF0000000000000L),
+                StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
+                false, true);
+        StrictHex.assertBits("initial_lp", 0xC10C4B12BE73E7C4L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0xC012C8D9E1AC733EL, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC10C4A77E220A99CL, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xBFAF2FB9BDCC5C1EL, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xC028BAE90F2799C5L, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3F0CE57600000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 100, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 100, r.iterAccept);
+    }
+
+    /** design 26, usePrior=1 useCR=1 sq=0.25, gene 0 (iter 9, accepts 7) */
+    @Test
+    public void d26_r265_prior1_cr1_maxit100_gene0() {
+        int[] y = {190916, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5};
+        double[] mu = StrictHex.D(new long[] {
+            0x41074E21EAB367A1L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L
+        });
+        FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X26, 18, 3),
+                StrictHex.D(0xBFF62E42FEFA39EFL), StrictHex.D(0xBFF0000000000000L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
+                true, true);
+        StrictHex.assertBits("initial_lp", 0xC10C4B1521ABE952L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0xC009352DC564729EL, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC10C4B0CE5F8569EL, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0x3F58C385C8F45000L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xC000544EDE6D4B41L, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3E90010000000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 9, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 7, r.iterAccept);
+    }
+
+    /** design 26, usePrior=1 useCR=1 sq=1.0, gene 0 (iter 9, accepts 9) */
+    @Test
+    public void d26_r266_prior1_cr1_maxit100_gene0() {
+        int[] y = {190916, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5};
+        double[] mu = StrictHex.D(new long[] {
+            0x41074E21EAB367A1L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L
+        });
+        FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X26, 18, 3),
+                StrictHex.D(0xBFF62E42FEFA39EFL), StrictHex.D(0xBFF0000000000000L), StrictHex.D(0x3FF0000000000000L),
+                StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
+                true, true);
+        StrictHex.assertBits("initial_lp", 0xC10C4B135741E828L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0xC0113D4921EDE4C2L, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC10C4AE8756F1D2AL, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0x3F48320698120000L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xC00FCB6C9D1C609BL, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3E88400000000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 9, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 9, r.iterAccept);
+    }
+
+    /** design 26, usePrior=0 useCR=1 sq=1.0, gene 6 (iter 3, accepts 2) */
+    @Test
+    public void d26_r267_prior0_cr1_maxit100_gene6() {
+        int[] y = {0, 7, 174, 11459, 2, 3, 205, 10332, 0, 7, 229, 11149, 0, 4, 185, 10727, 0, 9};
+        double[] mu = StrictHex.D(new long[] {
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L
+        });
+        FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X26, 18, 3),
+                StrictHex.D(0xC0111DF646040000L), StrictHex.D(0xBFF0000000000000L), StrictHex.D(0x3FF0000000000000L),
+                StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
+                false, true);
+        StrictHex.assertBits("initial_lp", 0xC0E3D92F7BCAA9EFL, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0x3F7668327976FAC4L, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC0E3D92F7BBBBE71L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xBF325E13B0056BC1L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xC0111B51A8468793L, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3E53AA0000000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 3, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 2, r.iterAccept);
+    }
+
+    /** design 26, usePrior=0 useCR=1 sq=1.0, gene 0 (iter 100, accepts 100) */
+    @Test
+    public void d26_r267_prior0_cr1_maxit100_gene0() {
+        int[] y = {190916, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5};
+        double[] mu = StrictHex.D(new long[] {
+            0x41074E21EAB367A1L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L
+        });
+        FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X26, 18, 3),
+                StrictHex.D(0xBFF62E42FEFA39EFL), StrictHex.D(0xBFF0000000000000L), StrictHex.D(0x3FF0000000000000L),
+                StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
+                false, true);
+        StrictHex.assertBits("initial_lp", 0xC10C4B12BE73E7C4L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0xC012C8D9E1AC733EL, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC10C4A77E220A99CL, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0xBFAF2FB9BDCC5C1EL, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xC028BAE90F2799C5L, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3F0CE57600000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 100, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 100, r.iterAccept);
+    }
+
+    /** design 26, usePrior=1 useCR=1 sq=0.25, gene 0 (iter 9, accepts 7) */
+    @Test
+    public void d26_r269_prior1_cr1_maxit100_gene0() {
+        int[] y = {190916, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5, 200, 10000, 0, 5};
+        double[] mu = StrictHex.D(new long[] {
+            0x41074E21EAB367A1L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L, 0x4069000000000000L, 0x40C3880000000000L,
+            0x3FE0000000000000L, 0x4014000000000000L
+        });
+        FitDispCore.FitResult r = FitDispCore.fitDisp(y, mu, StrictHex.design(X26, 18, 3),
+                StrictHex.D(0xBFF5A069FF603294L), StrictHex.D(0xBFF5A069FF603294L), StrictHex.D(0x3FD0000000000000L),
+                StrictHex.D(0xC034B927F32BFFB8L), StrictHex.D(0x3FF0000000000000L), StrictHex.D(0x3EB0C6F7A0B5ED8DL), 100,
+                true, true);
+        StrictHex.assertBits("initial_lp", 0xC10C4B140C8F9204L, r.initialLp);
+        StrictHex.assertBits("initial_dlp", 0xC012E6E3B6D37136L, r.initialDlp);
+        StrictHex.assertBits("last_lp", 0xC10C4B017F0F7157L, r.lastLp);
+        StrictHex.assertBits("last_dlp", 0x3F63A66B812ADC00L, r.lastDlp);
+        StrictHex.assertBits("log_alpha", 0xC002B2F6F5803414L, r.logAlpha);
+        StrictHex.assertBits("last_change", 0x3EA4660000000000L, r.lastChange);
+        org.junit.Assert.assertEquals("iter", 9, r.iter);
+        org.junit.Assert.assertEquals("iter_accept", 7, r.iterAccept);
     }
 
     /** fitDispGridWrapper: design 0, usePrior=0, sq=1.0, gene 0 */

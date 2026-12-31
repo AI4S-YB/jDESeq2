@@ -184,6 +184,31 @@ public class DESeqResults {
                                              org.apache.commons.math3.linear.RealMatrix designMatrix,
                                              double[] contrast, double[][] cooksForFilter, WaldHypothesis hypothesis,
                                              boolean[] allZero) {
+        return fromGLMResults(geneNames, glmResults, counts, sizeFactors, treatmentCoefIndex,
+                designMatrix, contrast, cooksForFilter, hypothesis, allZero, null, null);
+    }
+
+    /** The stored WaldStatistic_/WaldPvalue_ columns of nbinomWaldTest (the
+     *  treatment coefficient, merged over the refit genes), or null when the
+     *  caller has no stored columns and results() must recompute. */
+    public static DESeqResults fromGLMResults(List<String> geneNames,
+                                             NegativeBinomialGLM.GLMResult[] glmResults,
+                                             int[][] counts, double[] sizeFactors, int treatmentCoefIndex,
+                                             org.apache.commons.math3.linear.RealMatrix designMatrix,
+                                             double[] contrast, double[][] cooksForFilter, WaldHypothesis hypothesis,
+                                             boolean[] allZero, double[] storedStat, double[] storedP) {
+        return fromGLMResults(geneNames, glmResults, counts, sizeFactors, treatmentCoefIndex,
+                designMatrix, contrast, cooksForFilter, hypothesis, allZero, storedStat, storedP, null);
+    }
+
+    /** As above, with mcols$replace flags for the supplied post-replacement counts. */
+    public static DESeqResults fromGLMResults(List<String> geneNames,
+                                             NegativeBinomialGLM.GLMResult[] glmResults,
+                                             int[][] counts, double[] sizeFactors, int treatmentCoefIndex,
+                                             org.apache.commons.math3.linear.RealMatrix designMatrix,
+                                             double[] contrast, double[][] cooksForFilter, WaldHypothesis hypothesis,
+                                             boolean[] allZero, double[] storedStat, double[] storedP,
+                                             boolean[] replaced) {
         int numGenes = geneNames.size();
         if (hypothesis == null) throw new IllegalArgumentException("Missing Wald hypothesis");
         hypothesis.checkRows(numGenes);
@@ -197,6 +222,13 @@ public class DESeqResults {
         }
         int residualDf = designMatrix.getRowDimension() - columns;
         NumericContrast numeric = contrast == null ? null : new NumericContrast(designMatrix, contrast);
+        // results() reports the stored columns for a coefficient pull without a
+        // lfcThreshold test (results.R 437-445); a contrast or threshold
+        // recomputes (results.R 461-479). The stored columns already carry the
+        // distribution nbinomWaldTest used — the t tail for the untouched genes
+        // and, after a refit, the normal tail for the replaced ones.
+        boolean pullStored = contrast == null && storedStat != null && storedP != null
+                && hypothesis.reportsStoredColumns();
         double[] baseMean = new double[numGenes];
         double[] log2FoldChange = new double[numGenes];
         double[] lfcSE = new double[numGenes];
@@ -220,7 +252,10 @@ public class DESeqResults {
                 lfcSE[i] = fit.betaSELog2 != null ? fit.betaSELog2[treatmentCoefIndex]
                         : fit.betaSE[treatmentCoefIndex] * LOG2_E;
             }
-            if (allZero != null && allZero[i]) {
+            if (pullStored) {
+                waldStatistic[i] = storedStat[i];
+                pvalue[i] = storedP[i];
+            } else if (allZero != null && allZero[i]) {
                 // allZero rows carry NA lfc/SE (buildDataFrameWithNARows); a
                 // lfcThreshold test recomputes stat/pvalue from those
                 hypothesis.test(i, residualDf, log2FoldChange[i], lfcSE[i], false,
@@ -237,6 +272,7 @@ public class DESeqResults {
         // counts for that gene.
         applyCooksFilter(geneNames, glmResults, counts, sizeFactors, designMatrix, pvalue,
                 cooksForFilter);
+        applyReplacementZeros(replaced, baseMean, log2FoldChange, lfcSE, waldStatistic, pvalue);
 
         double[] padj = IndependentFiltering.applyIndependentFiltering(baseMean, pvalue, 0.1);
         return new DESeqResults(geneNames, baseMean, log2FoldChange, lfcSE,
@@ -271,6 +307,15 @@ public class DESeqResults {
         public double[] baseMeanIn;
         /** mcols$replace flags, or null (no replacement happened) */
         public boolean[] replaced;
+        /** character contrast pull case: indices of the samples in the two
+         *  compared levels (contrastAllZeroCharacter), or null */
+        public int[] characterContrastSamples;
+        /** stored WaldStatistic_ columns (genes x p, nbinomWaldTest merged
+         *  after a refit), or null: results() default branch and the
+         *  character-contrast pull cases report these (results.R 437-445) */
+        public double[][] waldStatisticIn;
+        /** stored WaldPvalue_ columns (genes x p), or null */
+        public double[][] waldPvalueIn;
         /** results() low-count-outlier heuristic (one 2-level factor designs only) */
         public boolean twoLevelHeuristic;
         /** Double.NaN: the qf(.99, p, m-p) default; NaN also via this default */
@@ -315,8 +360,45 @@ public class DESeqResults {
         double[] pvalue = new double[numGenes];
         boolean[] contrastZero = pullFoldChanges(glmResults, counts, sizeFactors, coefIndex, numeric, opt,
                 baseMean, log2FoldChange, lfcSE);
+        // cleanContrast's contrastAllZero (results.R 902-905, 1183-1189): a
+        // character contrast whose two compared levels have all-zero counts
+        // zeroes the row (969-974) — the pull case needs the counts rule,
+        // because a stored coefficient never reaches contrastAllZeroNumeric.
+        // The log2FoldChange is zeroed BEFORE the stat/pvalue loop, so a
+        // lfcThreshold test recomputes from the zeroed value like results.R;
+        // lfcSE keeps its value.
+        boolean[] charZero = null;
+        if (opt.characterContrastSamples != null) {
+            charZero = new boolean[numGenes];
+            for (int i = 0; i < numGenes; i++) {
+                charZero[i] = allZeroAtSamples(counts[i], opt.characterContrastSamples);
+                if (charZero[i] && !(opt.allZero != null && opt.allZero[i])) {
+                    log2FoldChange[i] = 0;
+                }
+            }
+        }
+        // results() reports the stored WaldStatistic_/WaldPvalue_ columns when
+        // the pulled table is a coefficient (the default branch at results.R
+        // 437-445 and the character-contrast pull cases at 861-902): a
+        // lfcThreshold test or a numeric/list contrast recomputes instead. The
+        // stored columns already carry the distribution nbinomWaldTest used —
+        // the t tail for the untouched genes and, after a refit, the normal
+        // tail for the replaced ones (refitWithoutOutliers calls nbinomWaldTest
+        // without useT). The flip of contrast = c("factor", reference, other)
+        // applies to the stored stat as well, but never to the stored p-value
+        // (results.R 880: res$stat <- -1 * res$stat).
+        boolean pullStored = opt.contrast == null && opt.waldStatisticIn != null
+                && opt.waldPvalueIn != null && hypothesis.reportsStoredColumns();
         for (int i = 0; i < numGenes; i++) {
-            if (opt.allZero != null && opt.allZero[i]) {
+            if (pullStored) {
+                double s = opt.waldStatisticIn[i][coefIndex];
+                waldStatistic[i] = flipped ? negateStored(s) : s;
+                pvalue[i] = opt.waldPvalueIn[i][coefIndex];
+                if (charZero != null && charZero[i] && !(opt.allZero != null && opt.allZero[i])) {
+                    waldStatistic[i] = 0;
+                    pvalue[i] = 1;
+                }
+            } else if (opt.allZero != null && opt.allZero[i]) {
                 // allZero rows: nbinomWaldTest stored NA stat/p (a flipped
                 // coefficient multiplies that NA by -1), and a lfcThreshold
                 // test then recomputes stat/pvalue from the NA lfc and SE
@@ -332,24 +414,44 @@ public class DESeqResults {
         applyCooksFilterGeneral(geneNames, glmResults, counts, sizeFactors, designMatrix,
                 pvalue, opt, cutoff);
 
-        // results.R:540-547: replaced genes whose baseMean became 0 report
-        // lfc = 0, lfcSE = 0, stat = 0, pvalue = 1
-        if (opt.replaced != null) {
-            for (int i = 0; i < numGenes; i++) {
-                if (opt.replaced[i] && baseMean[i] == 0) {
-                    log2FoldChange[i] = 0;
-                    lfcSE[i] = 0;
-                    waldStatistic[i] = 0;
-                    pvalue[i] = 1;
-                }
-            }
-        }
+        applyReplacementZeros(opt.replaced, baseMean, log2FoldChange, lfcSE, waldStatistic, pvalue);
 
         double[] padj = opt.independentFiltering
                 ? IndependentFiltering.applyIndependentFiltering(baseMean, pvalue, opt.alpha)
                 : PAdjust.adjust(pvalue, "BH");
         return new DESeqResults(geneNames, baseMean, log2FoldChange, lfcSE,
                 waldStatistic, pvalue, padj);
+    }
+
+    private static boolean allZeroAtSamples(int[] counts, int[] samples) {
+        for (int s : samples) {
+            if (counts[s] != 0) return false;
+        }
+        return true;
+    }
+
+    /** results.R:549-556: apply nowZero after Cook's filtering, before p-value adjustment. */
+    private static void applyReplacementZeros(boolean[] replaced, double[] baseMean, double[] log2FoldChange,
+                                              double[] lfcSE, double[] stat, double[] pvalue) {
+        if (replaced == null) return;
+        for (int i = 0; i < baseMean.length; i++) {
+            if (replaced[i] && baseMean[i] == 0) {
+                log2FoldChange[i] = 0;
+                lfcSE[i] = 0;
+                stat[i] = 0;
+                pvalue[i] = 1;
+            }
+        }
+    }
+
+    /**
+     * R's {@code -1 * x} on a stored Wald statistic (results.R 880): the sign
+     * flips exactly, and R's NA_real_ — a signalling NaN — comes back quiet
+     * with its payload kept (0x7ff00000000007a2 -> 0x7ff80000000007a2).
+     */
+    private static double negateStored(double v) {
+        if (org.deseq2.math.RDpq.isNA(v)) return org.deseq2.math.RDpq.QUIET_NA_REAL;
+        return Double.isNaN(v) ? v : -v;
     }
 
     /**
@@ -427,6 +529,17 @@ public class DESeqResults {
         double[] pvalue = new double[numGenes];
         pullFoldChanges(glmFull, counts, sizeFactors, coefIndex, numeric, opt,
                 baseMean, log2FoldChange, lfcSE);
+        // cleanContrast's contrastAllZero zeroing runs BEFORE the LRT overwrite
+        // (results.R 971-976): the character rule zeroes log2FoldChange, whose
+        // value the LRT table keeps, while stat/pvalue become the LRT's
+        if (opt.characterContrastSamples != null) {
+            for (int i = 0; i < numGenes; i++) {
+                if (allZeroAtSamples(counts[i], opt.characterContrastSamples)
+                        && !(opt.allZero != null && opt.allZero[i])) {
+                    log2FoldChange[i] = 0;
+                }
+            }
+        }
         for (int i = 0; i < numGenes; i++) {
             stat[i] = lrtStatistic[i];
             pvalue[i] = lrtPvalue[i];
@@ -435,16 +548,7 @@ public class DESeqResults {
         applyCooksFilterGeneral(geneNames, glmFull, counts, sizeFactors, designMatrix,
                 pvalue, opt, cutoff);
 
-        if (opt.replaced != null) {
-            for (int i = 0; i < numGenes; i++) {
-                if (opt.replaced[i] && baseMean[i] == 0) {
-                    log2FoldChange[i] = 0;
-                    lfcSE[i] = 0;
-                    stat[i] = 0;
-                    pvalue[i] = 1;
-                }
-            }
-        }
+        applyReplacementZeros(opt.replaced, baseMean, log2FoldChange, lfcSE, stat, pvalue);
 
         double[] padj = opt.independentFiltering
                 ? IndependentFiltering.applyIndependentFiltering(baseMean, pvalue, opt.alpha)

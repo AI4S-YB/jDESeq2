@@ -79,6 +79,10 @@ public final class GeneralDesignAnalysis {
         /** results(contrast = c("factor", "base", "other")) pulls a stored
          *  coefficient with its sign flipped (cleanContrast): -1 or +1 */
         public double coefSign = 1.0;
+        /** character contrast pull case: indices of the samples in the two
+         *  compared levels (contrastAllZeroCharacter, results.R 902-905), or
+         *  null for a plain coefficient request */
+        public int[] characterContrastSamples;
         /** results(cooksCutoff=); null = qf(.99, p, m-p) */
         public Double cooksCutoff;
         /** results(independentFiltering=) */
@@ -370,6 +374,11 @@ public final class GeneralDesignAnalysis {
         opt.allZero = out.allZero;
         opt.baseMeanIn = out.baseMean;
         opt.replaced = out.replace;
+        opt.characterContrastSamples = cfg.characterContrastSamples;
+        // the stored WaldStatistic_/WaldPvalue_ columns (nbinomWaldTest, merged
+        // over the refit genes); results() default branch reports them
+        opt.waldStatisticIn = out.waldStatistic;
+        opt.waldPvalueIn = out.waldPvalue;
         opt.twoLevelHeuristic = cfg.twoLevelHeuristic;
         opt.cooksCutoff = cfg.cooksCutoff != null ? cfg.cooksCutoff : Double.NaN;
         opt.independentFiltering = cfg.independentFiltering;
@@ -382,6 +391,10 @@ public final class GeneralDesignAnalysis {
                 cfg.useT && out.tDegreesFreedom != null ? out.tDegreesFreedom : new double[0]);
 
         if (cfg.lrt) {
+            // nbinomLRT records Cook's distances with gene-est mu, not full-fit mu.
+            if (opt.cooksForFilter == null) {
+                opt.cooksForFilter = out.cooks;
+            }
             return DESeqResults.fromLRTResults(geneNameList(cfg), out.finalGLMs,
                     out.lrtStatistic, out.lrtPvalue, cfg.counts, out.sizeFactors,
                     out.design, opt);
@@ -688,11 +701,17 @@ public final class GeneralDesignAnalysis {
         }
         out.trimBaseMean = trimBaseMean;
 
-        // mu/hat 2D arrays for replace()
+        // mu/hat 2D arrays for replace(): replaceOutliers consumes the STORED
+        // cooks assay (core.R 2070-2072), which computeCooks derived from the
+        // gene-est mu for an LRT (nbinomLRT computes the cooks before
+        // overwriting the mu assay, core.R 1872) and from the fit's own mu
+        // for a Wald test — so replace() must derive its internal cooks from
+        // the same mu, or the replaced set diverges on LRT designs
+        double[][] muCooks = cfg.lrt ? out.muGeneEst : out.muAssay;
         double[][] mu2D = new double[numGenes][];
         double[][] hat2D = new double[numGenes][];
         for (int i = 0; i < numGenes; i++) {
-            mu2D[i] = out.muAssay[i];
+            mu2D[i] = muCooks[i];
             hat2D[i] = out.hatAssay[i];
         }
         // nOrMoreInCell cells for the robust dispersion (>= 3)

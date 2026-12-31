@@ -94,6 +94,7 @@ final class PairwiseWald {
                    SizeFactorEstimator.SizeFactorSpec sizeFactorSpec) throws IOException {
         int numGenes = filteredCounts.length;
         int nTrt = compSampleNames.size() - nCtrl;
+        hypothesis.checkRows(numGenes);
 
         // Create DESeqDataSet
         CountMatrix cm = new CountMatrix(filteredCounts, filteredGenes, compSampleNames);
@@ -248,6 +249,34 @@ final class PairwiseWald {
             }
         }
 
+        // nbinomWaldTest stores WaldStatistic_/WaldPvalue_ columns; results()
+        // default branch reports them (results.R 437-445) instead of
+        // recomputing. useT stores the t tail with the supplied df or
+        // samples - coefficients (ifelse(df > 0, df, NA)); all-zero rows stay NA
+        // (buildDataFrameWithNARows). After a refit the replaced genes carry
+        // normal-tail p-values, because refitWithoutOutliers calls
+        // nbinomWaldTest without useT (core.R 2508-2513).
+        double[] storedStat = new double[numGenes];
+        double[] storedP = new double[numGenes];
+        final double LOG2_E = 1.0 / StrictMath.log(2);
+        int residualDf = designMatrix.getRowDimension() - designMatrix.getColumnDimension();
+        for (int i = 0; i < numGenes; i++) {
+            if (baseMean[i] == 0) {
+                storedStat[i] = storedP[i] = org.deseq2.math.RDpq.NA_REAL;
+                continue;
+            }
+            NegativeBinomialGLM.GLMResult fit = finalGLMs[i];
+            double beta = fit.betaLog2 != null ? fit.betaLog2[1] : fit.beta[1] * LOG2_E;
+            double se = fit.betaSELog2 != null ? fit.betaSELog2[1] : fit.betaSE[1] * LOG2_E;
+            storedStat[i] = beta / se;
+            if (hypothesis.usesT()) {
+                double storedDf = hypothesis.degreesOfFreedom(i, residualDf);
+                double df = storedDf > 0 ? storedDf : org.deseq2.math.RDpq.NA_REAL;
+                storedP[i] = 2.0 * org.deseq2.math.RStudentT.pt(Math.abs(storedStat[i]), df, false, false);
+            } else {
+                storedP[i] = WaldTest.twoSidedNormalP(storedStat[i]);
+            }
+        }
         // Step 6 (DESeq(): refitWithoutOutliers): when a design cell has >=
         // minReplicatesForReplace (7) replicates, replace Cook's outliers and
         // refit. nOrMoreInCell on the 2-group design = group size >= 7.
@@ -429,8 +458,10 @@ final class PairwiseWald {
                     // refit genes. estimateDispersionsMAP re-created the
                     // dispersion / dispOutlier / dispMAP columns inside the
                     // subset, so they are overwritten as well)
+                    boolean[] refitted = new boolean[numGenes];
                     for (int j = 0; j < m; j++) {
                         int i = refitIdx.get(j);
+                        refitted[i] = true;
                         finalGLMs[i] = subFinalGLMs[j];
                         dispGeneEst[i] = subDispGeneEst[j];
                         baseMeans[i] = subBaseMean[j];
@@ -438,6 +469,23 @@ final class PairwiseWald {
                         mapResult.dispMAP[i] = subMap.dispMAP[j];
                         mapResult.dispersion[i] = subMap.dispersion[j];
                         mapResult.dispOutlier[i] = subMap.dispOutlier[j];
+                        // the stored Wald columns are merged too
+                        // (mcols(objectSub) carries them): the refit's
+                        // nbinomWaldTest ran WITHOUT useT, so the stored
+                        // p-value is the normal tail
+                        NegativeBinomialGLM.GLMResult subFit = subFinalGLMs[j];
+                        double beta = subFit.betaLog2 != null ? subFit.betaLog2[1] : subFit.beta[1] * LOG2_E;
+                        double se = subFit.betaSELog2 != null ? subFit.betaSELog2[1] : subFit.betaSE[1] * LOG2_E;
+                        storedStat[i] = beta / se;
+                        storedP[i] = WaldTest.twoSidedNormalP(storedStat[i]);
+                    }
+                    // replaced genes that became all-zero: the results-type
+                    // mcols are NA (core.R 2520-2521), later overwritten by
+                    // the results() now-zero rule
+                    for (int i = 0; i < numGenes; i++) {
+                        if (rep.replace[i] && !refitted[i]) {
+                            storedStat[i] = storedP[i] = org.deseq2.math.RDpq.NA_REAL;
+                        }
                     }
                     refitHappened = true;
                     System.out.println("  Refit " + m + " replaced genes.");
@@ -480,9 +528,12 @@ final class PairwiseWald {
                 }
             }
         }
+        // results() must see replacement flags even if every replaced row
+        // became all-zero and the refit was skipped.
         DESeqResults results = DESeqResults.fromGLMResults(
                 filteredGenes, finalGLMs, resultsCounts, sizeFactors, 1, designMatrix,
-                contrast, cooksForFilter, hypothesis);
+                contrast, cooksForFilter, hypothesis, null, storedStat, storedP,
+                rep != null && rep.nReplacedGenes > 0 ? rep.replace : null);
 
         return new Fit(results, designMatrix, finalGLMs, mapResult, sizeFactors, baseMeans, dispGeneEst);
     }

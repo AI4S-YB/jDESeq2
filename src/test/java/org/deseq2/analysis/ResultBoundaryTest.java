@@ -74,6 +74,47 @@ public class ResultBoundaryTest {
         }
     }
 
+    @Test public void storedWaldCharacterContrastRequiresEachCountToBeZero() {
+        DESeqResults result = storedCharacterContrast(false);
+        assertArrayEquals(new double[]{-1.25, 0}, result.getLog2FoldChange(), 0);
+        assertArrayEquals(new double[]{0.25, 0.25}, result.getLfcSE(), 0);
+        assertArrayEquals(new double[]{-5, 0}, result.getWaldStatistic(), 0);
+        assertArrayEquals(new double[]{5.733031437583878e-7, 1}, result.getPvalue(), 0);
+    }
+
+    @Test public void storedLrtCharacterContrastRequiresEachCountToBeZero() {
+        DESeqResults result = storedCharacterContrast(true);
+        assertArrayEquals(new double[]{-1.25, 0}, result.getLog2FoldChange(), 0);
+        assertArrayEquals(new double[]{0.25, 0.25}, result.getLfcSE(), 0);
+        assertArrayEquals(new double[]{8, 8}, result.getWaldStatistic(), 0);
+        assertArrayEquals(new double[]{0.018, 0.018}, result.getPvalue(), 0);
+    }
+
+    private static DESeqResults storedCharacterContrast(boolean lrt) {
+        // B vs A: first row has 2^32 counts in A/B, second row has none.
+        int[][] counts = {{1500000000, 1500000000, 647483648, 647483648, 20, 20}, {0, 0, 0, 0, 20, 20}};
+        double[] sf = {1, 1, 1, 1, 1, 1};
+        var design = new Array2DRowRealMatrix(new double[][]{{1,0,0},{1,0,0},{1,1,0},{1,1,0},{1,0,1},{1,0,1}});
+        var fit = new NegativeBinomialGLM.GLMResult(3, 6);
+        fit.betaLog2 = new double[]{0, -1.25, 0};
+        fit.betaSELog2 = new double[]{0.25, 0.25, 0.25};
+        var fits = new NegativeBinomialGLM.GLMResult[]{fit, fit};
+        var genes = Arrays.asList("positive", "contrast-zero");
+        var opt = new DESeqResults.ResultsOptions();
+        opt.coefIndex = 1;
+        opt.characterContrastSamples = new int[]{0, 1, 2, 3};
+        opt.allZero = new boolean[]{false, false};
+        opt.cooksCutoff = Double.POSITIVE_INFINITY;
+        opt.independentFiltering = false;
+        if (lrt) {
+            return DESeqResults.fromLRTResults(genes, fits, new double[]{8, 8}, new double[]{0.018, 0.018},
+                    counts, sf, design, opt);
+        }
+        opt.waldStatisticIn = new double[][]{{0, -5, 0}, {0, -5, 0}};
+        opt.waldPvalueIn = new double[][]{{1, 5.733031437583878e-7, 1}, {1, 5.733031437583878e-7, 1}};
+        return DESeqResults.fromGLMResults(genes, fits, counts, sf, design, opt, WaldHypothesis.DEFAULT);
+    }
+
     @Test
     public void replacementRobustVarianceExcludesTwoSampleCell() {
         int[][] counts = {{1,3,2,3,2,4,1,100000000,1000000000}};

@@ -537,6 +537,56 @@ public class GeneralDesignGoldenTest {
     }
 
     @Test
+    public void mUseTRefit() throws IOException {
+        checkCase("m_useT_refit");
+    }
+
+    @Test
+    public void nLrtRefit() throws IOException {
+        checkCase("n_lrt_refit");
+    }
+
+    @Test
+    public void wide48LrtRefit() throws IOException {
+        checkCase("wide48_lrt_refit");
+    }
+
+    @Test
+    public void wide48LrtUsesStoredCooksWithoutRefit() throws IOException {
+        Golden g = read(goldenDir().toString(), "wide48_lrt_refit");
+        GeneralDesignAnalysis.Config cfg = new GeneralDesignAnalysis.Config();
+        cfg.counts = g.counts;
+        cfg.modelMatrix = g.mm;
+        cfg.reducedMatrix = g.reduced;
+        cfg.lrt = true;
+        cfg.minReplicatesForReplace = 49;
+        GeneralDesignAnalysis.Analysis run = GeneralDesignAnalysis.run(cfg);
+        Assert.assertFalse(run.refitHappened);
+        Assert.assertNull(run.refitCooksForFilter);
+
+        // All four cells have 12 samples. The frozen unzeroed R Cook's assay
+        // and cutoff reproduce the R p-value NA mask with replacement disabled.
+        List<Integer> mismatches = new ArrayList<>();
+        double[] pvalue = run.results.getPvalue();
+        for (int i = 0; i < g.genes; i++) {
+            double maxCook = Double.NEGATIVE_INFINITY;
+            for (int s = 0; s < g.samples; s++) {
+                maxCook = Math.max(maxCook, g.cooksRef[s * g.genes + i]);
+            }
+            boolean expectedNA = g.allZeroRef[i] == 1.0 || maxCook > g.cutoffRef;
+            if (expectedNA != Double.isNaN(pvalue[i])) {
+                mismatches.add(i + 1);
+            }
+        }
+        Assert.assertTrue("Wrong p-value NA mask at 1-based rows " + mismatches, mismatches.isEmpty());
+    }
+
+    @Test
+    public void oCrPow() throws IOException {
+        checkCase("o_cr_pow");
+    }
+
+    @Test
     public void iRefitWithoutOutliers() throws IOException {
         checkCase("i_refit");
     }

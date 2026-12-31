@@ -357,14 +357,14 @@ public final class GlibcPow {
         double hi = t2 + ar2;
         double lo3 = Math.fma(ar, r, -ar2);
         double lo4 = t2 - hi + ar2;
-        // GCC fp-contract of the A-poly tree (bottom-up mul+add -> fma)
-        double p = ar3 * Math.fma(ar2,
+        // GCC fp-contract includes the final ar3*poly + accumulated correction.
+        double poly = Math.fma(ar2,
                 Math.fma(ar2, Math.fma(r, APOLY[6], APOLY[5]), Math.fma(r, APOLY[4], APOLY[3])),
                 Math.fma(r, APOLY[2], APOLY[1]));
-        double lo = lo1 + lo2 + lo3 + lo4 + p;
+        double lo = Math.fma(ar3, poly, lo1 + lo2 + lo3 + lo4);
         double y = hi + lo;
         tailOut[0] = hi - y + lo;
-        if (POWDBG) { System.err.printf("L ix=%016x r=%s t1=%s t2=%s lo1=%s lo2=%s hipre=%s lo3=%s lo4=%s p=%s y=%s tail=%s%n", ix, hx(r), hx(t1), hx(t2), hx(lo1), hx(lo2), hx(hi), hx(lo3), hx(lo4), hx(p), hx(y), hx(tailOut[0]));
+        if (POWDBG) { System.err.printf("L ix=%016x r=%s t1=%s t2=%s lo1=%s lo2=%s hipre=%s lo3=%s lo4=%s p=%s y=%s tail=%s%n", ix, hx(r), hx(t1), hx(t2), hx(lo1), hx(lo2), hx(hi), hx(lo3), hx(lo4), hx(ar3 * poly), hx(y), hx(tailOut[0]));
             System.err.printf("L2 invc=%s logc=%s logctail=%s z=%s kd=%s i=%d k=%d ar=%s ar2=%s ar3=%s%n", hx(invc), hx(logc), hx(logctail), hx(z), hx(kd), i, k, hx(ar), hx(ar2), hx(ar3)); }
         return y;
     }
