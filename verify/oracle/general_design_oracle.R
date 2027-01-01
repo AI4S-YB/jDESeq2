@@ -12,8 +12,8 @@
 suppressPackageStartupMessages(library(DESeq2))
 
 args <- commandArgs(trailingOnly = TRUE)
-outdir <- if (length(args) >= 1) args[1] else
-  file.path(tempdir(), "nfweights", "golden")
+stopifnot(length(args) >= 1L, nzchar(args[1]))
+outdir <- args[1]
 dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
 
 wd <- function(con, v) writeBin(as.double(v), con, endian = "little", size = 8)
@@ -339,6 +339,23 @@ dumpCase("h_useT_weights", counts, twoGroup12(), ~ condition, model.matrix(~ con
               list(coefIndex = -1L, lfcThreshold = 1.0, altHypothesis = "lessAbs")),
          TRUE, 606)
 
+# useT + outlier replacement + refit: the refit's nbinomWaldTest runs without
+# useT, so the replaced genes' stored WaldPvalue is the normal tail while the
+# untouched genes keep the t tail, and results() reports the stored columns
+# (results.R 437-445). The threshold variant recomputes with the t distribution
+# for every row, including the replaced ones.
+cd <- twoGroup16()
+mm <- model.matrix(~ condition, cd)
+counts <- genCounts(500, 16, cd, ~ condition, seed = 717,
+                    outlierRows = c(4, 10, 20, 30, 44, 55, 66, 77, 88, 99),
+                    outlierSample = 3L,
+                    newAllZeroRows = c(150, 250, 350))
+dumpCase("m_useT_refit", counts, cd, ~ condition, mm, NULL,
+         NULL, NULL, NULL, "ratio", TRUE, "parametric",
+         list(list(coefIndex = -1L),
+              list(coefIndex = -1L, lfcThreshold = 0.5, altHypothesis = "greater")),
+         TRUE, 717)
+
 # outlier replacement + refit: 8v8 with injected outliers (incl. replace-to-zero rows)
 cd <- twoGroup16()
 mm <- model.matrix(~ condition, cd)
@@ -349,6 +366,36 @@ counts <- genCounts(500, 16, cd, ~ condition, seed = 707,
 dumpCase("i_refit", counts, cd, ~ condition, mm, NULL,
          NULL, NULL, NULL, "ratio", FALSE, "parametric",
          list(list(coefIndex = -1L)), TRUE, 707)
+
+# LRT with outlier replacement and refit: replaceOutliers consumes the STORED
+# cooks assay, which for an LRT carries the gene-est mu (nbinomLRT computes
+# the cooks before overwriting the mu assay, core.R 1872), so the replaced
+# set differs from a Wald run on the same counts
+cd <- twoGroup16()
+mm <- model.matrix(~ condition, cd)
+counts <- genCounts(500, 16, cd, ~ condition, seed = 727,
+                    outlierRows = c(4, 10, 20, 30, 44, 55, 66, 77, 88, 99),
+                    outlierSample = 3L,
+                    newAllZeroRows = c(150, 250, 350))
+dumpCase("n_lrt_refit", counts, cd, ~ condition, mm, ~ 1,
+         NULL, NULL, NULL, "ratio", FALSE, "parametric",
+         list(list(coefIndex = -1L)), TRUE, 727)
+
+# 48-sample four-group LRT on the benchmark package's wide48 matrix (generated
+# by gen_synth.py, seed jDESeq2-dev-2026.12, dataset wide48): two genes whose
+# maximum Cook's distance sits just above qf(.99, 4, 44), where the replaced
+# set decides between the main-chain and the refit dispersions genome-wide.
+scriptDir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
+counts <- as.matrix(read.csv(file.path(scriptDir, "wide48_lrt_refit_counts.csv"),
+                             check.names = FALSE, row.names = 1L))
+storage.mode(counts) <- "integer"
+cd <- read.csv(file.path(scriptDir, "wide48_lrt_refit_sample_info.csv"),
+               check.names = FALSE, stringsAsFactors = FALSE, row.names = 1L)
+cd <- cd[colnames(counts), , drop = FALSE]
+mm <- model.matrix(~ group, cd)
+dumpCase("wide48_lrt_refit", counts, cd, ~ group, mm, ~ 1,
+         NULL, NULL, NULL, "ratio", FALSE, "parametric",
+         list(list(coefIndex = -1L)), FALSE, 927)
 
 # LRT unweighted and weighted
 cd <- twoGroup12()
@@ -367,5 +414,16 @@ counts <- genCounts(700, 12, twoGroup12(), ~ condition, seed = 909, zeroFrac = 0
 dumpCase("l_poscounts", counts, twoGroup12(), ~ condition, model.matrix(~ condition, twoGroup12()),
          NULL, NULL, NULL, NULL, "poscounts", FALSE, "parametric",
          list(list(coefIndex = -1L)), TRUE, 909)
+
+# the Cox-Reid derivative chain: the C++ writes pow(pow(mu, -1) + alpha, -1)
+# and pow(..., -2) with real std::pow calls (DESeq2.cpp 36, 73-74) - armadillo
+# routes every exponent but 2 through std::pow - not divisions
+cd <- data.frame(batch = factor(rep(paste0("k", 1:3), each = 6)),
+                 cond = factor(rep(c("A", "B"), each = 3, times = 3)))
+mm <- model.matrix(~batch + cond, cd)
+counts <- genCounts(3200, 18, cd, ~batch + cond, seed = 828)
+dumpCase("o_cr_pow", counts, cd, ~batch + cond, mm, NULL,
+         NULL, NULL, NULL, "ratio", FALSE, "parametric",
+         list(list(coefIndex = -1L)), FALSE, 828)
 
 cat("ALL CASES DUMPED\n")
