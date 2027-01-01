@@ -54,8 +54,10 @@ public class SampleGroupingPanel extends JPanel {
         unassignedListModel = new DefaultListModel<>();
         unassignedList = new JList<>(unassignedListModel);
         unassignedList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
-        unassignedList.setDragEnabled(true);
-        unassignedList.setTransferHandler(new SampleTransferHandler(null));
+        if (!GraphicsEnvironment.isHeadless()) {
+            unassignedList.setDragEnabled(true);
+            unassignedList.setTransferHandler(new SampleTransferHandler(null));
+        }
 
         JScrollPane unassignedScroll = new JScrollPane(unassignedList);
         leftPanel.add(unassignedScroll, BorderLayout.CENTER);
@@ -242,11 +244,11 @@ public class SampleGroupingPanel extends JPanel {
 
             sampleList = new JList<>(listModel);
             sampleList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
-            sampleList.setDragEnabled(true);
-            sampleList.setTransferHandler(new SampleTransferHandler(this));
-
-            // Enable drop target
-            new DropTarget(sampleList, new SampleDropTargetListener(this));
+            if (!GraphicsEnvironment.isHeadless()) {
+                sampleList.setDragEnabled(true);
+                sampleList.setTransferHandler(new SampleTransferHandler(this));
+                new DropTarget(sampleList, new SampleDropTargetListener(this));
+            }
 
             JScrollPane scrollPane = new JScrollPane(sampleList);
             add(scrollPane, BorderLayout.CENTER);

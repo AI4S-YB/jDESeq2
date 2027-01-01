@@ -190,6 +190,9 @@ public class DataImportPanel extends JPanel {
      * Setup drag-and-drop support for the text field
      */
     private void setupDragAndDrop(JTextField textField) {
+        if (GraphicsEnvironment.isHeadless()) {
+            return;
+        }
         new DropTarget(textField, new DropTargetAdapter() {
             @Override
             public void drop(DropTargetDropEvent dtde) {
