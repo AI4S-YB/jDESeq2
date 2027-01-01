@@ -39,7 +39,7 @@ def main():
     args = parser.parse_args()
     out = args.out.absolute()
     out.mkdir()
-    inputs = out / '输入 counts'
+    inputs = out / '输入 counts \U0001f9ea'
     inputs.mkdir()
     lock = json.loads((FIXTURE/'reference.json').read_bytes())
     if set(lock['inputs']) != {'counts.tsv', 'sample.info', 'comp.info'} or lock['pdf_epoch'] != 946684801:
@@ -65,7 +65,10 @@ def main():
             raise ValueError('Offline Java-only PATH contains ' + command)
     vm = [java, '-Xmx1g', '-Duser.language=de', '-Duser.country=DE',
           '-Djava.awt.headless=true', '-Ddeseq2.pdf.epoch=' + str(lock['pdf_epoch'])]
-    argv = [str(inputs/name) for name in ('counts.tsv', 'sample.info', 'comp.info')] + ['false', 'false']
+    # Windows Java launchers can narrow arguments through the ANSI code page.
+    # Let the process inherit its Unicode working directory and resolve the
+    # relative paths in Java, without dropping the Unicode filesystem exercise.
+    argv = [str(Path('..')/name) for name in ('counts.tsv', 'sample.info', 'comp.info')] + ['false', 'false']
     classes, bits = out/'classes', out/'raw'
     classes.mkdir()
     bits.mkdir()
@@ -75,10 +78,12 @@ def main():
     commands = {'cli': [*vm, '-jar', str(jar), *argv],
                 'interpreter': [*vm, '-Xint', '-jar', str(jar), *argv],
                 'probe': [*vm, '-cp', str(jar)+os.pathsep+str(classes), 'org.deseq2.OriginalWorkflowBits',
-                          *argv, str(bits)]}
+                          *argv, os.path.relpath(bits, inputs/'probe')]}
+    working_dirs = {}
     for name, command in commands.items():
-        cwd = out / name
+        cwd = inputs / name
         cwd.mkdir()
+        working_dirs[name] = str(cwd)
         log = out / (name + '.log')
         command.insert(1, '-Xlog:class+load=info,class+init=info')
         with log.open('xb') as stream:
@@ -93,13 +98,14 @@ def main():
         if unsafe:
             raise ValueError('Unexpected backend: ' + str(unsafe))
         verify(cwd, lock['files'])
+        cwd.rename(out / name)
         print('OFFLINE', name, '3/3 file hashes match R')
     verify(bits, lock['bits'])
     verify(inputs, lock['inputs'])
     if initial != digest(jar):
         raise ValueError('JAR changed during verification')
     (out/'offline.json').write_text(json.dumps({'jar_sha256': initial, 'files': lock['files'], 'bits': lock['bits'],
-        'commands': commands, 'passed': True}, indent=2) + '\n', encoding='utf-8')
+        'commands': commands, 'working_directories': working_dirs, 'passed': True}, indent=2) + '\n', encoding='utf-8')
     print('OFFLINE WORKFLOW PASS (including both pre-formatting hashes)', initial)
 
 

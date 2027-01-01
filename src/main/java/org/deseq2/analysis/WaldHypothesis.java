@@ -48,7 +48,30 @@ public final class WaldHypothesis {
         return !useT && threshold == 0 && alternative == Alternative.greaterAbs;
     }
 
-    void checkRows(int rows) {
+    /**
+     * results() reports the stored WaldStatistic_/WaldPvalue_ columns whenever
+     * no lfcThreshold test forces a recomputation (results.R 437-445 pulls
+     * stat/pvalue from mcols and only the block at 461-479 overwrites them);
+     * this holds regardless of useT, because the stored columns already carry
+     * the distribution nbinomWaldTest used.
+     */
+    public boolean reportsStoredColumns() {
+        return threshold == 0 && alternative == Alternative.greaterAbs;
+    }
+
+    /** nbinomWaldTest's degrees of freedom for a row: the df argument, else
+     *  samples minus coefficients (results.R recomputes with the same rule). */
+    public double degreesOfFreedom(int row, int residualDf) {
+        return df.length == 0 ? residualDf : df[df.length == 1 ? 0 : row];
+    }
+
+    /** Whether nbinomWaldTest stored t-tail probabilities (DESeq(useT=TRUE)). */
+    public boolean usesT() {
+        return useT;
+    }
+
+    /** Validate the df vector before looking up degrees of freedom by gene. */
+    public void checkRows(int rows) {
         if (df.length > 1 && df.length != rows) throw new IllegalArgumentException("df must be scalar or one per gene");
     }
 

@@ -158,6 +158,9 @@ public class AnalysisPanel extends JPanel {
      * Accepts both directories and files (if file, uses parent directory)
      */
     private void setupOutputDirDragAndDrop(JTextField textField) {
+        if (GraphicsEnvironment.isHeadless()) {
+            return;
+        }
         new DropTarget(textField, new DropTargetAdapter() {
             @Override
             public void drop(DropTargetDropEvent dtde) {

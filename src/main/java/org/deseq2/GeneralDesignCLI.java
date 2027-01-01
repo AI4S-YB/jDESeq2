@@ -5,6 +5,7 @@ import org.deseq2.analysis.GeneralDesignAnalysis;
 import org.deseq2.analysis.ModelFormula;
 import org.deseq2.analysis.RCompatWriter;
 import org.deseq2.analysis.WaldHypothesis;
+import org.deseq2.math.RDecimal;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -256,7 +257,7 @@ public final class GeneralDesignCLI {
             String[] row = byGene.remove(geneNames.get(g));
             if (row == null) throw new IllegalArgumentException(option + " lacks the gene " + geneNames.get(g));
             for (int s = 0; s < sampleNames.size(); s++) {
-                double value = Double.parseDouble(row[columnOf.get(s)].trim());
+                double value = RDecimal.parse(row[columnOf.get(s)].trim());
                 if (!Double.isFinite(value) || value < 0 || (!nonNegative && value == 0)) {
                     throw new IllegalArgumentException(option
                             + (nonNegative ? " entries must be finite and non-negative: "
@@ -401,6 +402,33 @@ public final class GeneralDesignCLI {
     }
 
     /**
+     * Indices of the samples whose level is one of the two compared levels
+     * (contrastAllZeroCharacter's {@code cts[, f %in% c(num, denom)]}): both
+     * level names are validated by the caller's resultsNames checks.
+     */
+    private static int[] samplesInLevels(ModelFormula.Variable factor, String num, String denom) {
+        int codeNum = -1, codeDen = -1;
+        for (int k = 0; k < factor.levels.length; k++) {
+            if (factor.levels[k].equals(num)) codeNum = k;
+            if (factor.levels[k].equals(denom)) codeDen = k;
+        }
+        if (codeNum < 0 || codeDen < 0) {
+            throw new IllegalArgumentException(num + " and " + denom + " should be levels of " + factor.name);
+        }
+        List<Integer> picked = new ArrayList<>();
+        for (int s = 0; s < factor.codes.length; s++) {
+            if (factor.codes[s] == codeNum || factor.codes[s] == codeDen) {
+                picked.add(s);
+            }
+        }
+        int[] out = new int[picked.size()];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = picked.get(i);
+        }
+        return out;
+    }
+
+    /**
      * results(contrast = c("factor", "numerator", "denominator")) as
      * cleanContrast resolves it: a stored coefficient whenever the numerator
      * or the denominator is the reference level — with an intercept, or
@@ -440,6 +468,10 @@ public final class GeneralDesignCLI {
                 }
                 cfg.coefIndex = index;
                 cfg.coefSign = swapped ? -1.0 : 1.0;
+                // cleanContrast keeps the character all-zero rule for the pull
+                // cases (results.R 902-905): the counts of BOTH compared levels
+                // decide which genes report the zero row
+                cfg.characterContrastSamples = samplesInLevels(factor, num, denom);
                 return;
             }
         }
