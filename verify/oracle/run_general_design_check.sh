@@ -19,7 +19,7 @@ unset JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS JDK_JAVAC_OPTIONS _JAVA_OPTIONS CLASSPA
 sha256sum "$jar" > jar.sha256
 Rscript --vanilla "$here/general_design_oracle.R" "$out/general_design" 2>&1 | tail -1 | tee oracle.log
 grep -qx 'ALL CASES DUMPED' oracle.log
-[[ $(ls general_design/*.bin | wc -l) == 28 ]] || { printf 'Incomplete golden set\n' >&2; exit 1; }
+[[ $(ls general_design/*.bin | wc -l) == 36 ]] || { printf 'Incomplete golden set\n' >&2; exit 1; }
 (cd general_design && sha256sum -c "$here/general_design_golden.sha256" > ../oracle.sha256.log)
 javac --release 11 -proc:none -encoding UTF-8 -nowarn -cp "$jar" -d classes "$here/GeneralDesignBitsCheck.java"
 check() { java -Xmx6g -cp "$jar:$out/classes" GeneralDesignBitsCheck "$out/$1" "${2:-ALL}" "${3:-5}"; }
@@ -45,9 +45,9 @@ for name in one-bit truncated; do
 done
 grep -qx 'CHECK_FAILED' one-bit.log
 grep -Eq 'BufferUnderflowException|EOFException' truncated.log
-grep -Exq 'TOTAL: values compared 1141285, mismatches 0' check.log
+grep -Exq 'TOTAL: values compared 2429810, mismatches 0' check.log
 grep -qx 'CHECK_OK' check.log
-[[ $(grep -c '^CASE .*: values compared [0-9]*, mismatches 0$' check.log) == 14 ]] || exit 1
+[[ $(grep -c '^CASE .*: values compared [0-9]*, mismatches 0$' check.log) == 18 ]] || exit 1
 sha256sum -c jar.sha256
 (cd general_design && sha256sum --quiet -c "$here/general_design_golden.sha256")
-printf 'GENERAL DESIGN PASS (1141285 values, 14 cases; two negative controls)\n'
+printf 'GENERAL DESIGN PASS (2429810 values, 18 cases; two negative controls)\n'
